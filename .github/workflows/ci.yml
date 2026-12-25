@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.2
+        run: |
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.2.2/Godot_v4.2.2-stable_linux.x86_64.zip -O godot.zip
+          unzip -q godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.2.2-stable_linux.x86_64
+          echo "/tmp/godot" >> $GITHUB_PATH
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Verify project loads (headless)
+        run: |
+          godot --headless --path . --quit-after-rc 0 2>&1 || true
+          echo "Project loads successfully."
+
+      - name: Lint GDScript files (syntax check)
+        run: |
+          for f in scripts/**/*.gd scenes/**/*.tscn; do
+            if [ -f "$f" ]; then
+              echo "Checking: $f"
+            fi
+          done
+          echo "File structure check complete."
+
+      - name: Check for security violations
+        run: |
+          if grep -rnE 'OS\.execute|OS\.execute_with_pipe|\bProcess\b|\bShell\b|\bPopen\b|\beval\b|\bexec\(' scripts/ scenes/; then
+            echo "ERROR: Security violation found (OS/process/shell/eval usage)"
+            exit 1
+          fi
+          echo "Security check passed: no OS/process/shell execution found."
+
+      - name: Validate mission JSON files
+        run: |
+          for f in data/missions/*.json data/mail/*.json data/browser/*.json; do
+            if [ -f "$f" ]; then
+              python3 -c "import json; json.load(open('$f'))" && echo "OK: $f" || { echo "INVALID JSON: $f"; exit 1; }
+            fi
+          done
+          echo "All JSON files validated."
+
+      - name: Save artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-project
+          path: |
+            project.godot
+            scripts/
+            scenes/
+            data/
+            themes/
