@@ -8,7 +8,7 @@ signal window_minimized(app_id: String)
 signal window_restored(app_id: String)
 
 var windows: Dictionary = {}
-var window_order: Array[String] = []
+var window_order: Array = []
 var focused_app_id: String = ""
 
 const WINDOWS_CONTAINER_PATH: NodePath = NodePath("/root/Desktop/WindowsContainer")
@@ -46,7 +46,7 @@ func open_window(app_id: String, content_scene_path: String, title: String, min_
 		return
 
 	container.add_child(window)
-	window.move_to_front()
+	window.bring_to_front()
 
 	windows[app_id] = window
 	window_order.append(app_id)
@@ -76,7 +76,7 @@ func focus_window(app_id: String) -> void:
 	if not windows.has(app_id):
 		return
 	var window: AppWindow = windows[app_id]
-	window.move_to_front()
+	window.bring_to_front()
 
 	window_order.erase(app_id)
 	window_order.append(app_id)
@@ -108,13 +108,13 @@ func restore_window(app_id: String) -> void:
 	window.restore()
 	window_restored.emit(app_id)
 
-func get_window(app_id: String) -> AppWindow:
+func get_app_window(app_id: String) -> AppWindow:
 	return windows.get(app_id, null)
 
 func is_window_open(app_id: String) -> bool:
 	return windows.has(app_id)
 
-func get_open_windows() -> Array[String]:
+func get_open_windows() -> Array:
 	return window_order.duplicate()
 
 func is_focused(app_id: String) -> bool:

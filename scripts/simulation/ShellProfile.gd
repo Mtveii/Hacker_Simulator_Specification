@@ -22,14 +22,14 @@ static var PROFILES: Dictionary = {
 	"macos": ShellProfile.new("macos", "macOS zsh", "player@MacBook ~ %", "deploy@staging:~%", true, "linux_bash"),
 }
 
-static func get(profile_id: String) -> ShellProfile:
+static func get_profile(profile_id: String) -> ShellProfile:
 	return PROFILES.get(profile_id, PROFILES["linux"])
 
-static func get_ids() -> Array[String]:
+static func get_ids() -> Array:
 	return PROFILES.keys()
 
 static func get_prompt(profile_id: String, is_remote: bool = false) -> String:
-	var profile: ShellProfile = get(profile_id)
+	var profile: ShellProfile = get_profile(profile_id)
 	if is_remote:
 		return profile.prompt_remote
 	return profile.prompt_local

@@ -1,16 +1,6 @@
 class_name CommandEvaluator
 extends RefCounted
 
-struct EvalResult:
-	accepted: bool
-	stdout: String
-	stderr: String
-	exit_code: int
-	advance_step: bool
-	mission_completed: bool
-	prompt_override: String
-	ui_event: String
-
 func _init() -> void:
 	pass
 
@@ -33,52 +23,53 @@ func _resolve_state_values(patterns: Array, variables: Dictionary) -> Array:
 		resolved.append(new_pattern)
 	return resolved
 
-func evaluate(input: String, tokenizer: CommandTokenizer, matcher: CommandMatcher, runtime: MissionRuntime, profile_case_sensitive: bool) -> EvalResult:
-	var result := EvalResult.new()
-	result.accepted = false
-	result.stdout = ""
-	result.stderr = ""
-	result.exit_code = 1
-	result.advance_step = false
-	result.mission_completed = false
-	result.prompt_override = ""
-	result.ui_event = ""
+func evaluate(input: String, tokenizer: Object, matcher: Object, runtime: Object, profile_case_sensitive: bool) -> Dictionary:
+	var result: Dictionary = {
+		"accepted": false,
+		"stdout": "",
+		"stderr": "",
+		"exit_code": 1,
+		"advance_step": false,
+		"mission_completed": false,
+		"prompt_override": "",
+		"ui_event": ""
+	}
 
 	if runtime.is_completed:
-		result.stderr = "bash: mission already completed\n"
-		result.exit_code = 1
+		result["stderr"] = "bash: mission already completed\n"
+		result["exit_code"] = 1
 		return result
 
 	var step: Dictionary = runtime.get_current_step()
 	if step == {}:
-		result.stderr = "bash: no active step\n"
-		result.exit_code = 1
+		result["stderr"] = "bash: no active step\n"
+		result["exit_code"] = 1
 		return result
 
 	# Подсчёт попыток
 	var attempts: Dictionary = runtime.attempts_by_step
 	attempts[step["id"]] = attempts.get(step["id"], 0) + 1
 
-	var token_result := tokenizer.tokenize(input)
-	if token_result.error != 0:
-		result.stderr = "bash: syntax error: %s\n" % [token_result.error_message]
-		result.exit_code = 1
+	var token_result: Dictionary = tokenizer.tokenize(input)
+	if token_result.has("error") and token_result["error"] != 0:
+		result["stderr"] = "bash: syntax error: %s\n" % [token_result.get("error_message", "")]
+		result["exit_code"] = 1
 		return result
 
 	var patterns: Array = step.get("accepted_patterns", [])
 	var cs: bool = step.get("case_sensitive", profile_case_sensitive)
 	# Разрешаем state_value ссылки на переменные runtime
 	patterns = _resolve_state_values(patterns, runtime.variables)
-	var match_result := matcher.match_tokens(token_result.tokens, patterns, cs)
+	var match_result: Dictionary = matcher.match_tokens(token_result.get("tokens", []), patterns, cs)
 
-	if match_result.matched:
-		result.accepted = true
-		result.advance_step = true
+	if match_result.has("matched") and match_result["matched"]:
+		result["accepted"] = true
+		result["advance_step"] = true
 		var success: Dictionary = step.get("success", {})
-		result.stdout = success.get("stdout", "")
-		result.stderr = success.get("stderr", "")
-		result.exit_code = success.get("exit_code", 0)
-		result.prompt_override = step.get("prompt_override", "")
+		result["stdout"] = success.get("stdout", "")
+		result["stderr"] = success.get("stderr", "")
+		result["exit_code"] = success.get("exit_code", 0)
+		result["prompt_override"] = step.get("prompt_override", "")
 
 		# state_changes применяются только после успеха (в MissionRuntime)
 		var state_changes: Dictionary = step.get("state_changes", {})
@@ -88,8 +79,8 @@ func evaluate(input: String, tokenizer: CommandTokenizer, matcher: CommandMatche
 		var next_step: Variant = step.get("next_step", null)
 		if next_step == null or next_step == "":
 			runtime.is_completed = true
-			result.mission_completed = true
-			result.ui_event = "mission_completed"
+			result["mission_completed"] = true
+			result["ui_event"] = "mission_completed"
 		else:
 			runtime._current_advance_to_step(next_step)
 			runtime.notify_step_changed()
@@ -99,19 +90,19 @@ func evaluate(input: String, tokenizer: CommandTokenizer, matcher: CommandMatche
 		var matched_error: Dictionary = {}
 		for ec in error_cases:
 			var ec_tokens: Array = ec.get("match_tokens", [])
-			if _tokens_equal_arrays(token_result.tokens, ec_tokens, cs):
+			if _tokens_equal_arrays(token_result.get("tokens", []), ec_tokens, cs):
 				matched_error = ec
 				break
 
 		if matched_error.size() > 0:
-			result.stdout = matched_error.get("stdout", "")
-			result.stderr = matched_error.get("stderr", "")
-			result.exit_code = matched_error.get("exit_code", 1)
+			result["stdout"] = matched_error.get("stdout", "")
+			result["stderr"] = matched_error.get("stderr", "")
+			result["exit_code"] = matched_error.get("exit_code", 1)
 		else:
 			var fallback: Dictionary = step.get("fallback_error", {})
-			result.stdout = fallback.get("stdout", "")
-			result.stderr = fallback.get("stderr", "")
-			result.exit_code = fallback.get("exit_code", 1)
+			result["stdout"] = fallback.get("stdout", "")
+			result["stderr"] = fallback.get("stderr", "")
+			result["exit_code"] = fallback.get("exit_code", 1)
 
 	return result
 

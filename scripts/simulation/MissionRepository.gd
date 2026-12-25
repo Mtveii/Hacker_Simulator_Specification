@@ -4,7 +4,7 @@ extends Node
 const MISSIONS_DIR: String = "res://data/missions/"
 const SCHEMA_VERSION: int = 1
 
-var missions: Dictionary = {} # id -> Dictionary
+var missions: Dictionary = {}
 
 func _ready() -> void:
 	load_all_missions()
@@ -15,42 +15,44 @@ func load_all_missions() -> void:
 	if dir == null:
 		push_warning("MissionRepository: missions dir not found: %s" % [MISSIONS_DIR])
 		return
-	var files: Array[String] = dir.get_files("*.json")
+	var files: Array = dir.get_files()
 	for path in files:
+		if not path.ends_with(".json"):
+			continue
 		var full_path: String = MISSIONS_DIR + path
 		var mission: Dictionary = load_mission(full_path)
 		if mission != null:
-			missions[mission["id"]] = mission
+			missions[mission.get("id", "")] = mission
 
 func load_mission(path: String) -> Dictionary:
 	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		push_error("MissionRepository: cannot open %s" % [path])
-		return null
+		return {}
 	var text: String = f.get_as_text()
 	f.close()
 
-	var parsed: Variant
-	var err: Error = JSON.parse_string(text, parsed)
-	if err != OK:
-		push_error("MissionRepository: invalid JSON in %s: %s" % [path, err])
-		return null
+	var json: JSON = JSON.new()
+	var parsed: Variant = json.parse(text)
+	if parsed == null or not (parsed is Dictionary):
+		push_error("MissionRepository: invalid JSON in %s" % [path])
+		return {}
 
 	var mission: Dictionary = parsed
 	if not _validate(mission):
 		push_error("MissionRepository: validation failed for %s" % [path])
-		return null
+		return {}
 
 	return mission
 
 func get_mission(mission_id: String) -> Dictionary:
-	return missions.get(mission_id, null)
+	return missions.get(mission_id, {})
 
-func get_all_missions() -> Array[Dictionary]:
+func get_all_missions() -> Array:
 	return missions.values().duplicate()
 
-func get_missions_for_profile(profile_id: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
+func get_missions_for_profile(profile_id: String) -> Array:
+	var result: Array = []
 	for m in missions.values():
 		var profiles: Dictionary = m.get("profiles", {})
 		if profiles.has(profile_id):
@@ -58,91 +60,89 @@ func get_missions_for_profile(profile_id: String) -> Array[Dictionary]:
 	return result
 
 func _validate(m: Dictionary) -> bool:
-	# Обязательные поля
-	var required: Array[String] = ["schema_version", "id", "order", "title", "category", "difficulty", "brief", "client", "reward", "context", "materials", "profiles", "completion"]
+	var required: Array = ["schema_version", "id", "order", "title", "category", "difficulty", "brief", "client", "reward", "context", "materials", "profiles", "completion"]
 	for field in required:
 		if not m.has(field):
 			push_error("MissionRepository: missing field '%s' in mission '%s'" % [field, m.get("id", "unknown")])
 			return false
 
-	if m["schema_version"] != SCHEMA_VERSION:
-		push_error("MissionRepository: unsupported schema_version %s" % [str(m["schema_version"])])
+	if m.get("schema_version", 0) != SCHEMA_VERSION:
+		push_error("MissionRepository: unsupported schema_version %s" % [str(m.get("schema_version", 0))])
 		return false
 
-	var difficulty: int = m["difficulty"]
+	var difficulty: int = m.get("difficulty", 0)
 	if difficulty < 1 or difficulty > 3:
 		push_error("MissionRepository: difficulty out of range 1-3: %s" % [str(difficulty)])
 		return false
 
-	var profiles: Dictionary = m["profiles"]
-	var valid_profiles: Array[String] = ["linux", "windows", "macos"]
+	var profiles: Dictionary = m.get("profiles", {})
+	var valid_profiles: Array = ["linux", "windows", "macos"]
 	for pid in profiles.keys():
 		if pid not in valid_profiles:
 			push_error("MissionRepository: unknown profile '%s'" % [pid])
 			return false
 
-	var step_ids: Array[String] = []
+	var step_ids: Array = []
 	for pid in profiles.keys():
-		var profile: Dictionary = profiles[pid]
+		var profile: Dictionary = profiles.get(pid, {})
 		if not profile.has("steps"):
 			push_error("MissionRepository: profile '%s' missing steps" % [pid])
 			return false
-		var steps: Array = profile["steps"]
+		var steps: Array = profile.get("steps", [])
 		if steps.size() == 0:
 			push_error("MissionRepository: profile '%s' has no steps" % [pid])
 			return false
 		for step in steps:
 			if not _validate_step(step):
 				return false
-			if step["id"] in step_ids:
-				push_error("MissionRepository: duplicate step id '%s'" % [step["id"]])
+			if step.get("id", "") in step_ids:
+				push_error("MissionRepository: duplicate step id '%s'" % [step.get("id", "")])
 				return false
-			step_ids.append(step["id"])
+			step_ids.append(step.get("id", ""))
 
-	# Проверка next_step ссылок и отсутствия циклов
 	for pid in profiles.keys():
-		var steps: Array = profiles[pid]["steps"]
+		var steps: Array = profiles.get(pid, {}).get("steps", [])
 		var step_map: Dictionary = {}
 		for step in steps:
-			step_map[step["id"]] = step
+			step_map[step.get("id", "")] = step
 		for step in steps:
 			var next: Variant = step.get("next_step", null)
 			if next != null and next != "":
 				if not step_map.has(next):
-					push_error("MissionRepository: step '%s' references unknown next_step '%s'" % [step["id"], str(next)])
+					push_error("MissionRepository: step '%s' references unknown next_step '%s'" % [step.get("id", ""), str(next)])
 					return false
 
 	return true
 
 func _validate_step(s: Dictionary) -> bool:
-	var required: Array[String] = ["id", "goal", "accepted_patterns", "success", "fallback_error", "next_step"]
+	var required: Array = ["id", "goal", "accepted_patterns", "success", "fallback_error", "next_step"]
 	for field in required:
 		if not s.has(field):
 			push_error("MissionRepository: step missing field '%s'" % [field])
 			return false
 
-	var patterns: Array = s["accepted_patterns"]
+	var patterns: Array = s.get("accepted_patterns", [])
 	if patterns.size() == 0:
-		push_error("MissionRepository: step '%s' has no accepted_patterns" % [s["id"]])
+		push_error("MissionRepository: step '%s' has no accepted_patterns" % [s.get("id", "")])
 		return false
 
 	for p in patterns:
 		if not p.has("tokens"):
 			push_error("MissionRepository: pattern missing 'tokens'")
 			return false
-		var tokens: Array = p["tokens"]
+		var tokens: Array = p.get("tokens", [])
 		if tokens.size() == 0:
 			push_error("MissionRepository: pattern has empty tokens")
 			return false
 
-	var success: Dictionary = s["success"]
+	var success: Dictionary = s.get("success", {})
 	if not success.has("stdout") or not success.has("exit_code"):
-		push_error("MissionRepository: step '%s' success missing stdout/exit_code" % [s["id"]])
+		push_error("MissionRepository: step '%s' success missing stdout/exit_code" % [s.get("id", "")])
 		return false
 
-	var fallback: Dictionary = s["fallback_error"]
+	var fallback: Dictionary = s.get("fallback_error", {})
 	if not fallback.has("stdout") or not fallback.has("stderr") or not fallback.has("exit_code"):
-		push_error("MissionRepository: step '%s' fallback_error missing fields" % [s["id"]])
+		push_error("MissionRepository: step '%s' fallback_error missing fields" % [s.get("id", "")])
 		return false
 
 	return true

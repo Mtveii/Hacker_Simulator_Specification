@@ -54,9 +54,9 @@ func _update_taskbar_button_style(app_id: String) -> void:
 		return
 	var btn: Button = taskbar_buttons[app_id]
 	if window_manager.is_focused(app_id):
-		btn.theme_overrides/custom_colors/font_color = Color(0.961, 0.620, 0.043, 1)
+		btn.set("theme_overrides/custom_colors/font_color", Color(0.961, 0.620, 0.043, 1))
 	else:
-		btn.theme_overrides/custom_colors/font_color = Color(0.914, 0.918, 0.933, 1)
+		btn.set("theme_overrides/custom_colors/font_color", Color(0.914, 0.918, 0.933, 1))
 
 func _save_mission_state() -> void:
 	if save_service.active_mission_id != "":
@@ -67,5 +67,14 @@ func _save_mission_state() -> void:
 				save_service.active_mission_id,
 				terminal_app.mission_runtime.current_step_index,
 				terminal_app.mission_runtime.variables.duplicate(),
-				terminal_app.mission_runtime.completed_step_ids.duplicate()
-			)
+			terminal_app.mission_runtime.completed_step_ids.duplicate()
+		)
+
+func _get_terminal_app() -> TerminalApp:
+	if window_manager.is_window_open("terminal"):
+		var window: AppWindow = window_manager.get_app_window("terminal")
+		if window != null:
+			var child: Node = window.get_child(0)
+			if child is TerminalApp:
+				return child as TerminalApp
+	return null

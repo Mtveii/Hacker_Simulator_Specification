@@ -7,7 +7,6 @@ extends Control
 @onready var btn_macos: Button = %BtnMacos
 
 func _ready() -> void:
-	btn_linux.pressed = true
 	btn_linux.grab_focus()
 
 func _on_btn_linux_pressed() -> void:

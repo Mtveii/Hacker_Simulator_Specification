@@ -5,28 +5,24 @@ const TOKEN_ERROR_NONE: int = 0
 const TOKEN_ERROR_UNTERMINATED_QUOTE: int = 1
 const TOKEN_ERROR_UNSUPPORTED_SYNTAX: int = 2
 
-struct TokenResult:
-	tokens: Array[String]
-	error: int
-	error_message: String
-
 func _init() -> void:
 	pass
 
-func tokenize(input: String) -> TokenResult:
-	var result := TokenResult.new()
-	result.tokens = []
-	result.error = TOKEN_ERROR_NONE
-	result.error_message = ""
+func tokenize(input: String) -> Dictionary:
+	var result: Dictionary = {
+		"tokens": [],
+		"error": TOKEN_ERROR_NONE,
+		"error_message": ""
+	}
 
-	var unsupported: Array[String] = [";", "|", "&&", "||", ">", "<", "$(", "`"]
+	var unsupported: Array = [";", "|", "&&", "||", ">", "<", "$(", "`"]
 	for seq in unsupported:
 		if input.find(seq) != -1:
-			result.error = TOKEN_ERROR_UNSUPPORTED_SYNTAX
-			result.error_message = "unsupported syntax: %s" % [seq]
+			result["error"] = TOKEN_ERROR_UNSUPPORTED_SYNTAX
+			result["error_message"] = "unsupported syntax: %s" % [seq]
 			return result
 
-	var tokens: Array[String] = []
+	var tokens: Array = []
 	var current: String = ""
 	var in_single_quote: bool = false
 	var in_double_quote: bool = false
@@ -64,15 +60,15 @@ func tokenize(input: String) -> TokenResult:
 		i += 1
 
 	if in_single_quote or in_double_quote:
-		result.error = TOKEN_ERROR_UNTERMINATED_QUOTE
-		result.error_message = "unterminated quote"
+		result["error"] = TOKEN_ERROR_UNTERMINATED_QUOTE
+		result["error_message"] = "unterminated quote"
 		return result
 
 	if current != "":
 		tokens.append(current)
 
-	result.tokens = tokens
+	result["tokens"] = tokens
 	return result
 
-func tokens_to_string(tokens: Array[String]) -> String:
-	return tokens.join(" ")
+func tokens_to_string(tokens: Array) -> String:
+	return " ".join(tokens)

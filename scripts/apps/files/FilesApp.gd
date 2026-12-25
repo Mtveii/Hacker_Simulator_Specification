@@ -11,7 +11,7 @@ var virtual_fs: Dictionary = {}
 var selected_path: String = ""
 
 func _ready() -> void:
-	_tree_item_selected.connect(_on_tree_item_selected)
+	tree.item_selected.connect(_on_tree_item_selected)
 	_build_virtual_fs()
 	_refresh_tree()
 
@@ -53,48 +53,49 @@ func _build_virtual_fs() -> void:
 
 func _refresh_tree() -> void:
 	tree.clear()
-	_populate_tree("/", virtual_fs["/home/player/"])
+	_populate_tree("/", virtual_fs.get("/home/player/", {}))
 
 func _populate_tree(parent_path: String, node: Dictionary) -> void:
-	if node.get("type") != "dir":
+	if node.get("type", "") != "dir":
 		return
 	var children: Dictionary = node.get("children", {})
 	for name in children.keys():
-		var child: Dictionary = children[name]
-		var item_id: String = tree.create_item()
+		var child: Dictionary = children.get(name, {})
+		var item_id: TreeItem = tree.create_item()
 		item_id.set_text(0, name)
 		item_id.set_metadata(0, parent_path + name)
-		if child.get("type") == "dir":
-			item_id.add_button(0, 0, "") # папка (иконка-заглушка)
+		if child.get("type", "") == "dir":
 			_populate_tree(parent_path + name + "/", child)
 
-func _on_tree_item_selected(item: Object, column: int) -> void:
+func _on_tree_item_selected(item: TreeItem, column: int) -> void:
 	var path: String = item.get_metadata(column)
 	selected_path = path
 	view_path.text = path
 
 	var node: Dictionary = _get_node_at_path(path)
-	if node == null:
+	if node == {}:
 		view_content.bbcode_text = ""
 		return
 
-	if node.get("type") == "file":
+	if node.get("type", "") == "file":
 		var content: String = node.get("content", "")
 		view_content.bbcode_text = _escape_bbcode(content)
 	else:
 		view_content.bbcode_text = "[color=8e9aaf]Папка[/color]"
 
 func _get_node_at_path(path: String) -> Dictionary:
-	var parts: Array[String] = path.strip_edges("/").split("/")
+	var parts: Array = path.split("/")
 	var current: Dictionary = virtual_fs.get("/home/player/", {})
 	for part in parts:
 		if part == "":
 			continue
 		var children: Dictionary = current.get("children", {})
-		var key: String = part + (children.has(part + "/") ? "/" : "")
+		var key: String = part
+		if children.has(part + "/"):
+			key = part + "/"
 		if not children.has(key):
-			return null
-		current = children[key]
+			return {}
+		current = children.get(key, {})
 	return current
 
 func _escape_bbcode(text: String) -> String:

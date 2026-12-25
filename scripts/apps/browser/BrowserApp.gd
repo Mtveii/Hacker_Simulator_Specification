@@ -11,7 +11,7 @@ extends Control
 @onready var page_view: RichTextLabel = %PageView
 
 var pages: Dictionary = {}
-var history: Array[String] = []
+var history: Array = []
 var history_index: int = -1
 var current_page_id: String = ""
 
@@ -27,26 +27,28 @@ func _load_pages() -> void:
 	var dir: DirAccess = DirAccess.open("res://data/browser/")
 	if dir == null:
 		return
-	var files: Array[String] = dir.get_files("*.json")
+	var files: Array = dir.get_files()
 	for path in files:
+		if not path.ends_with(".json"):
+			continue
 		var f: FileAccess = FileAccess.open("res://data/browser/" + path, FileAccess.READ)
 		if f == null:
 			continue
 		var text: String = f.get_as_text()
 		f.close()
-		var parsed: Variant
-		var err: Error = JSON.parse_string(text, parsed)
-		if err != OK:
+		var json: JSON = JSON.new()
+		var parsed: Variant = json.parse(text)
+		if parsed == null or not (parsed is Dictionary):
 			continue
 		var page: Dictionary = parsed
-		pages[page["id"]] = page
+		pages[page.get("id", "")] = page
 
 func _open_page(page_id: String) -> void:
 	if not pages.has(page_id):
 		_show_not_found(page_id)
 		return
 
-	var page: Dictionary = pages[page_id]
+	var page: Dictionary = pages.get(page_id, {})
 	current_page_id = page_id
 	address_bar.text = "local://%s" % [page_id]
 	page_view.bbcode_text = page.get("content", "")
@@ -68,7 +70,7 @@ func _show_not_found(page_id: String) -> void:
 
 func _on_address_submitted(text: String) -> void:
 	var url: String = text.strip_edges()
-	if url.begins_with("local://"):
+	if url.find("local://") == 0:
 		var page_id: String = url.substr(8)
 		_open_page(page_id)
 	else:

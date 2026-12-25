@@ -29,7 +29,7 @@ var _normal_rect: Rect2 = Rect2()
 
 func _ready() -> void:
 	title_label.text = title
-	set_min_size(min_size)
+	custom_minimum_size = min_size
 	_normal_rect = Rect2(global_position, size)
 
 	btn_minimize.pressed.connect(_on_minimize_pressed)
@@ -78,7 +78,7 @@ func maximize() -> void:
 	global_position = Vector2(0, 0)
 	size = Vector2(viewport_size.x, viewport_size.y - taskbar_height)
 
-func move_to_front() -> void:
+func bring_to_front() -> void:
 	var parent: Control = get_parent()
 	if parent != null:
 		parent.move_child(self, parent.get_child_count() - 1)
@@ -133,7 +133,7 @@ func _edge_name_to_handle(edge: String) -> String:
 		_:
 			var ordered: Array = ["top_left", "top_right", "bottom_left", "bottom_right", "top", "bottom", "left", "right"]
 			for e in ordered:
-				if edge.has(e):
+				if edge.find(e) != -1:
 					return _edge_name_to_handle(e)
 			return ""
 
