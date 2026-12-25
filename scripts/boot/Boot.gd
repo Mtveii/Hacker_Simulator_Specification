@@ -50,7 +50,7 @@ func _restore_active_mission() -> void:
 		return
 
 	var mission: Dictionary = mission_repository.get_mission(save_service.active_mission_id)
-	if mission == null:
+	if mission.is_empty():
 		push_warning("Boot: active mission '%s' not found, clearing" % [save_service.active_mission_id])
 		save_service.active_mission_id = ""
 		save_service.active_step_index = 0
@@ -86,4 +86,4 @@ func _restore_active_mission() -> void:
 	mission_runtime.is_completed = save_service.active_step_index >= total_steps
 
 func _change_scene(path: String) -> void:
-	get_tree().change_scene_to_file(path)
+	get_tree().change_scene_to_file.call_deferred(path)

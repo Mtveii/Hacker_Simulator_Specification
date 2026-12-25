@@ -49,6 +49,10 @@ func _run_all() -> void:
 	_check("MRT-02: no advance", not r2.get("advance_step", false))
 	_check("MRT-02: step unchanged", runtime.get_current_step().get("id", "") == "enter_project_directory")
 
+	# MRT-05: команда будущего шага не принимается заранее
+	var r5 := evaluator.evaluate("git status", tokenizer, matcher, runtime, true)
+	_check("MRT-05: future step command not accepted early", not r5.get("accepted", false))
+
 	# MRT-03: правильная команда второго шага
 	var r3 := evaluator.evaluate("cd demo-app", tokenizer, matcher, runtime, false)
 	_check("MRT-03: cd demo-app accepted", r3.get("accepted", false))
@@ -57,10 +61,6 @@ func _run_all() -> void:
 	# MRT-04: повтор уже выполненной команды не продвигает дальше
 	var r4 := evaluator.evaluate("git clone https://git.local/northstar/demo-app.git", tokenizer, matcher, runtime, true)
 	_check("MRT-04: repeat old command not accepted", not r4.get("accepted", false))
-
-	# MRT-05: команда будущего шага не принимается заранее
-	var r5 := evaluator.evaluate("git status", tokenizer, matcher, runtime, true)
-	_check("MRT-05: future step command not accepted early", not r5.get("accepted", false))
 
 	# Завершаем миссию
 	var r6 := evaluator.evaluate("git status", tokenizer, matcher, runtime, true)
@@ -139,7 +139,11 @@ func _run_all() -> void:
 	_check("MRT-14: continue after restore", r14.get("accepted", false))
 	_check("MRT-14: advanced after restore", runtime2.get_current_step().get("id", "") == "check_status")
 
-	# --- MRT-15: Команда будущего шага не принимается после восстановления ---
+	# --- MRT-15: Команда будущего шага не принимается сразу после восстановления ---
+	runtime2.start_mission("repo_clone_basics", "linux", repository)
+	runtime2.current_step_index = saved_index
+	runtime2.completed_step_ids = saved_steps.duplicate()
+	runtime2.variables = saved_variables.duplicate()
 	var r15 := evaluator.evaluate("git status", tokenizer, matcher, runtime2, true)
 	_check("MRT-15: future step rejected after restore", not r15.get("accepted", false))
 

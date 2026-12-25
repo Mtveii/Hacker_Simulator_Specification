@@ -24,6 +24,9 @@ func _build_menu() -> void:
 	for app in app_list:
 		var btn: Button = Button.new()
 		btn.text = app["title"]
+		var icon_path: String = "res://assets/icons/%s.svg" % [app["id"]]
+		if ResourceLoader.exists(icon_path):
+			btn.icon = load(icon_path)
 		btn.custom_minimum_size = Vector2(180, 36)
 		btn.pressed.connect(func(app_id: String = app["id"], scene: String = app["scene"]): _open_app(app_id, scene))
 		menu.add_child(btn)
@@ -37,6 +40,7 @@ func _get_title(app_id: String) -> String:
 func _open_app(app_id: String, scene_path: String) -> void:
 	var title: String = _get_title(app_id)
 	window_manager.open_window(app_id, scene_path, title)
+	window_manager.play_sfx("click")
 	hide()
 
 func toggle() -> void:

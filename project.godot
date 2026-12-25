@@ -10,8 +10,10 @@ config_version=5
 
 [application]
 
+config/name="Hacker Simulator"
+run/main_scene="res://scenes/boot/Boot.tscn"
 config/features=PackedStringArray("4.8")
-main_scene="res://scenes/boot/Boot.tscn"
+config/icon="res://assets/icons/icon.svg"
 
 [autoload]
 
@@ -19,11 +21,6 @@ SaveService="res://scripts/save/SaveService.gd"
 DesktopWindowManager="res://scripts/desktop/DesktopWindowManager.gd"
 MissionRepository="res://scripts/simulation/MissionRepository.gd"
 MissionRuntime="res://scripts/simulation/MissionRuntime.gd"
-
-[config]
-
-name="Hacker Simulator"
-icon="res://assets/icons/icon.svg"
 
 [display]
 
@@ -36,11 +33,7 @@ window/stretch/shrink=1
 
 [gui]
 
-theme/default/Theme="res://themes/theme.tres"
-
-[input]
-
-mouse/default_cursor_shape=0
+theme/default="res://themes/theme.tres"
 
 [rendering]
 

@@ -9,6 +9,7 @@ signal focused(app_id: String)
 @export var min_size: Vector2 = Vector2(400, 300)
 
 const TITLEBAR_HEIGHT: int = 32
+const TASKBAR_HEIGHT: int = 44
 const RESIZE_EDGE: int = 6
 
 var _dragging: bool = false
@@ -22,6 +23,7 @@ var _state: String = "normal" # normal | minimized | maximized
 var _normal_rect: Rect2 = Rect2()
 
 @onready var title_label: Label = %TitleLabel
+@onready var title_icon: TextureRect = %TitleIcon
 @onready var content_area: Control = %ContentArea
 @onready var btn_minimize: Button = %BtnMinimize
 @onready var btn_maximize: Button = %BtnMaximize
@@ -35,6 +37,14 @@ func _ready() -> void:
 	btn_minimize.pressed.connect(_on_minimize_pressed)
 	btn_maximize.pressed.connect(_on_maximize_pressed)
 	btn_close.pressed.connect(_on_close_pressed)
+	%Titlebar.gui_input.connect(_on_titlebar_gui_input)
+	for edge in ["top", "bottom", "left", "right", "top_left", "top_right", "bottom_left", "bottom_right"]:
+		var handle_name: String = _edge_name_to_handle(edge)
+		if has_node("%" + handle_name):
+			get_node("%" + handle_name).gui_input.connect(_on_resize_handle_gui_input.bind(edge))
+
+func set_title_icon(texture: Texture2D) -> void:
+	title_icon.texture = texture
 
 func _on_minimize_pressed() -> void:
 	minimize()
@@ -47,7 +57,6 @@ func _on_maximize_pressed() -> void:
 
 func _on_close_pressed() -> void:
 	closed.emit(app_id)
-	queue_free()
 
 func is_maximized() -> bool:
 	return _state == "maximized"
@@ -82,7 +91,6 @@ func bring_to_front() -> void:
 	var parent: Control = get_parent()
 	if parent != null:
 		parent.move_child(self, parent.get_child_count() - 1)
-	focused.emit(app_id)
 
 func add_content(node: Node) -> void:
 	if content_area != null and node != null:
@@ -90,22 +98,11 @@ func add_content(node: Node) -> void:
 
 func clamp_to_screen() -> void:
 	var viewport_size: Vector2i = get_viewport_rect().size
-	var taskbar_height: int = 44
+	var taskbar_height: int = TASKBAR_HEIGHT
 	var pos: Vector2 = global_position
-	var max_x: float = viewport_size.x - size.x
-	var max_y: float = viewport_size.y - size.y - taskbar_height
-	pos.x = clamp(pos.x, 0, max(0, max_x))
-	pos.y = clamp(pos.y, 0, max(0, max_y))
-	pos.x = clamp(pos.x, -size.x * 0.5, viewport_size.x - size.x * 0.5)
-	pos.y = clamp(pos.y, -size.y * 0.5, viewport_size.y - size.y * 0.5 - taskbar_height)
+	pos.x = clamp(pos.x, 0, max(0, viewport_size.x - size.x))
+	pos.y = clamp(pos.y, 0, max(0, viewport_size.y - size.y - taskbar_height))
 	global_position = pos
-
-func _get_titlebar_rect() -> Rect2:
-	var titlebar: Control = %Titlebar
-	if titlebar == null:
-		return Rect2()
-	var tp: Vector2 = titlebar.global_position
-	return Rect2(tp, titlebar.size)
 
 func _get_edge_at(local_pos: Vector2) -> String:
 	var result: String = ""
@@ -137,27 +134,25 @@ func _edge_name_to_handle(edge: String) -> String:
 					return _edge_name_to_handle(e)
 			return ""
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				var local_pos: Vector2 = get_local_mouse_position()
-				var titlebar_rect: Rect2 = _get_titlebar_rect()
-				var local_tb_pos: Vector2 = global_position - titlebar_rect.position
-				var in_titlebar: bool = local_pos.y >= 0 && local_pos.y < TITLEBAR_HEIGHT
-				if in_titlebar:
-					_dragging = true
-					_drag_offset = global_position - event.global_position
-				else:
-					var edge: String = _get_edge_at(local_pos)
-					if edge != "":
-						_resizing = true
-						_resize_edge = edge
-						_resize_start_rect = Rect2(global_position, size)
-						_resize_start_pos = event.global_position
-			else:
-				_dragging = false
-				_resizing = false
+func _on_titlebar_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			focused.emit(app_id)
+			_dragging = true
+			_drag_offset = global_position - event.global_position
+		else:
+			_dragging = false
+
+func _on_resize_handle_gui_input(event: InputEvent, edge: String) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			focused.emit(app_id)
+			_resizing = true
+			_resize_edge = edge
+			_resize_start_rect = Rect2(global_position, size)
+			_resize_start_pos = event.global_position
+		else:
+			_resizing = false
 
 func _process(delta: float) -> void:
 	if _dragging:

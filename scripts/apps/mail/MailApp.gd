@@ -35,8 +35,7 @@ func _refresh() -> void:
 			continue
 		var text: String = f.get_as_text()
 		f.close()
-		var json: JSON = JSON.new()
-		var parsed: Variant = json.parse(text)
+		var parsed: Variant = JSON.parse_string(text)
 		if parsed == null or not (parsed is Dictionary):
 			continue
 		var mail: Dictionary = parsed
@@ -58,7 +57,7 @@ func _on_mail_selected(index: int) -> void:
 	view_sender.text = "От: %s" % [mail.get("from", "")]
 	view_subject.text = "Тема: %s" % [mail.get("subject", "")]
 	view_date.text = "Дата: %s" % [mail.get("date", "")]
-	view_body.bbcode_text = _escape_bbcode(mail.get("body", ""))
+	view_body.text = _escape_bbcode(mail.get("body", ""))
 
 	# Помечаем прочитанным
 	mail["read"] = true
@@ -80,20 +79,15 @@ func _on_mail_selected(index: int) -> void:
 func _on_link_clicked(url: String) -> void:
 	if url.find("local://") == 0:
 		var page_id: String = url.substr(8)
-		# Открываем браузер со страницей
-		if not window_manager.is_window_open("browser"):
-			window_manager.open_window("browser", "res://scenes/apps/browser/BrowserApp.tscn", "Браузер")
-		var browser: BrowserApp = window_manager.get_app_window("browser").get_child(0) as BrowserApp
-		browser.open_page(page_id)
+		window_manager.open_window("browser", "res://scenes/apps/browser/BrowserApp.tscn", "Браузер", Vector2(640, 440))
+		var browser: BrowserApp = window_manager.get_app_content("browser") as BrowserApp
+		if browser != null:
+			browser.open_page(page_id)
+		window_manager.play_sfx("click")
 
 func _on_open_terminal_pressed() -> void:
-	if not window_manager.is_window_open("terminal"):
-		window_manager.open_window("terminal", "res://scenes/apps/terminal/TerminalApp.tscn", "Терминал")
+	window_manager.open_window("terminal", "res://scenes/apps/terminal/TerminalApp.tscn", "Терминал", Vector2(640, 400))
+	window_manager.play_sfx("click")
 
 func _escape_bbcode(text: String) -> String:
-	var result: String = text
-	result = result.replace("&", "&amp;")
-	result = result.replace("<", "&lt;")
-	result = result.replace(">", "&gt;")
-	result = result.replace("\n", "\n")
-	return result
+	return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("[", "&#91;").replace("]", "&#93;")

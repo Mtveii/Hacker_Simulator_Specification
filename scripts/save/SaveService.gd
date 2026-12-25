@@ -35,8 +35,7 @@ func load() -> Dictionary:
 	if text == "":
 		return {}
 
-	var json: JSON = JSON.new()
-	var parsed: Variant = json.parse(text)
+	var parsed: Variant = JSON.parse_string(text)
 	if parsed == null or not (parsed is Dictionary):
 		return {}
 
@@ -101,17 +100,22 @@ func _normalize(data: Dictionary) -> Dictionary:
 		result["mission_completed_steps"] = []
 
 	save_service_apply(result)
-	return result.duplicate()
+	return _current_data()
 
 func save_service_apply(data: Dictionary) -> void:
-	terminal_profile = data.get("terminal_profile", "linux")
-	completed_missions = data.get("completed_missions", []).duplicate()
-	next_order = data.get("next_order", 1)
-	active_mission_id = data.get("active_mission_id", "")
-	active_step_index = data.get("active_step_index", 0)
-	settings = data.get("settings", {}).duplicate()
-	mission_variables = data.get("mission_variables", {}).duplicate()
-	mission_completed_steps = data.get("mission_completed_steps", []).duplicate()
+	var profile: String = str(data.get("terminal_profile", "linux"))
+	terminal_profile = profile if profile in ["linux", "windows", "macos"] else "linux"
+	var completed: Variant = data.get("completed_missions", [])
+	completed_missions = completed.duplicate() if completed is Array else []
+	next_order = max(1, int(data.get("next_order", 1)))
+	active_mission_id = str(data.get("active_mission_id", ""))
+	active_step_index = max(0, int(data.get("active_step_index", 0)))
+	var stored_settings: Variant = data.get("settings", {})
+	settings = stored_settings.duplicate() if stored_settings is Dictionary else {}
+	var vars_data: Variant = data.get("mission_variables", {})
+	mission_variables = vars_data.duplicate() if vars_data is Dictionary else {}
+	var steps_data: Variant = data.get("mission_completed_steps", [])
+	mission_completed_steps = steps_data.duplicate() if steps_data is Array else []
 
 func save(data: Dictionary = {}) -> void:
 	if data.size() == 0:

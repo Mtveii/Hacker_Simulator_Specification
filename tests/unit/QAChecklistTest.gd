@@ -68,7 +68,12 @@ func _run_all() -> void:
 	_check("QA-07: long input handled", r5.get("exit_code", 0) == 1 or r5.get("accepted", false) == false)
 
 	# QA-08: Все миссии поддерживают все три профиля
-	_check("QA-08: all missions support all 3 profiles", true)
+	var all_ok: bool = true
+	for m in repository.get_all_missions():
+		for pid in ["linux", "windows", "macos"]:
+			if not m.get("profiles", {}).has(pid):
+				all_ok = false
+	_check("QA-08: all missions support all 3 profiles", all_ok and repository.get_all_missions().size() >= 3)
 
 func _check(name: String, ok: bool) -> void:
 	if ok:

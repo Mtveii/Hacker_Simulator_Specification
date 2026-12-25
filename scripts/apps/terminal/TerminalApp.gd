@@ -2,10 +2,10 @@ class_name TerminalApp
 extends Control
 
 const HIGHLIGHT_COLOR: String = "#f67400"
-const ERROR_COLOR: String = "#b32323"
-const OUTPUT_COLOR: String = "#e6e6e6"
-const INPUT_COLOR: String = "#4daf8c"
-const SYSTEM_COLOR: String = "#8e9aaf"
+const ERROR_COLOR: String = "#dc2626"
+const OUTPUT_COLOR: String = "#e9eaf0"
+const INPUT_COLOR: String = "#4dad82"
+const SYSTEM_COLOR: String = "#8a91a1"
 
 const OUTPUT_NORMAL: int = 0
 const OUTPUT_INPUT: int = 1
@@ -23,7 +23,7 @@ var matcher: CommandMatcher
 var evaluator: CommandEvaluator
 var mission_repository: MissionRepository
 var mission_runtime: MissionRuntime
-var shell_profile: ShellProfile
+var window_manager: DesktopWindowManager
 
 var _profile_id: String = "linux"
 var current_patterns: Array = []
@@ -31,7 +31,7 @@ var _case_sensitive: bool = true
 var command_history: Array = []
 var history_index: int = -1
 var max_history_lines: int = 500
-
+var _output_entries: int = 0
 var active_mission_id: String = ""
 
 @onready var save_service: SaveService = get_node("/root/SaveService")
@@ -43,79 +43,85 @@ func _ready() -> void:
 
 	mission_repository = get_node("/root/MissionRepository")
 	mission_runtime = get_node("/root/MissionRuntime")
+	window_manager = get_node("/root/DesktopWindowManager")
 
 	input_line.text_changed.connect(_on_input_text_changed)
-	input_line.text_entered.connect(_on_input_text_entered)
+	input_line.text_submitted.connect(_on_input_text_entered)
+	input_line.gui_input.connect(_on_input_key)
 
 	current_patterns = []
-
-	_profile_id = "linux"
-	_case_sensitive = true
+	_profile_id = save_service.terminal_profile
+	_case_sensitive = ShellProfile.get_profile(_profile_id).case_sensitive
 	_update_prompt()
 	input_line.grab_focus()
-
-	_print_output("Hacker Simulator Terminal v1.0", OUTPUT_SYSTEM)
-	_print_output("Type 'help' for available commands.", OUTPUT_SYSTEM)
-	_print_output("", OUTPUT_NORMAL)
 
 	mission_runtime.connect("step_changed", Callable(self, "_on_mission_step_changed"))
 	mission_runtime.connect("mission_completed", Callable(self, "_on_mission_completed"))
 	mission_runtime.connect("state_changed", Callable(self, "_on_mission_state_changed"))
 
+	if save_service.active_mission_id != "" and mission_runtime.mission_id == save_service.active_mission_id:
+		active_mission_id = save_service.active_mission_id
+	_refresh_current_patterns()
+	_update_prompt()
+
 func set_profile(profile_id: String) -> void:
 	_profile_id = profile_id
-	var profile := shell_profile.get_profile(profile_id)
+	var profile: ShellProfile = ShellProfile.get_profile(profile_id)
 	_case_sensitive = profile.case_sensitive
 	_update_prompt()
-	_print_output("Switched to profile: %s" % [profile.name], OUTPUT_SYSTEM)
+	_refresh_current_patterns()
 
 func start_mission(mission_id: String) -> void:
 	active_mission_id = mission_id
 	var ok: bool = mission_runtime.start_mission(mission_id, _profile_id, mission_repository)
 	if not ok:
-		_print_output("Failed to start mission: %s" % [mission_id], OUTPUT_SYSTEM)
 		return
-
-	var step: Dictionary = mission_runtime.get_current_step()
-	if step != {}:
-		current_patterns = step.get("accepted_patterns", [])
-		_case_sensitive = step.get("case_sensitive", _case_sensitive)
-
 	_update_prompt()
-	_print_output("Mission started: %s" % [mission_id], OUTPUT_SYSTEM)
-	var goal: String = step.get("goal", "")
-	_print_output("Goal: %s" % [goal], OUTPUT_SYSTEM)
-	var hint_l1: String = step.get("hint_l1", "")
-	if hint_l1 != "":
-		_print_output("Hint: %s" % [hint_l1], OUTPUT_SYSTEM)
+	_refresh_current_patterns()
+	_save_mission_state()
+
+func _profile_prompt() -> String:
+	var profile: ShellProfile = ShellProfile.get_profile(_profile_id)
+	if bool(mission_runtime.variables.get("session_remote", false)):
+		return str(mission_runtime.variables.get("prompt_remote", profile.prompt_remote))
+	var mission: Dictionary = mission_repository.get_mission(active_mission_id)
+	var profiles: Dictionary = mission.get("profiles", {})
+	var profile_data: Dictionary = profiles.get(_profile_id, {})
+	return str(profile_data.get("prompt_local", profile.prompt_local))
 
 func _update_prompt() -> void:
-	var profile := shell_profile.get_profile(_profile_id)
-	var prompt: String = profile.prompt_local
-	if mission_runtime.is_completed:
-		prompt = "player@workstation:~$ "
-	prompt_label.text = prompt + " "
+	prompt_label.text = _profile_prompt() + " "
+
+func _refresh_current_patterns() -> void:
+	var step: Dictionary = mission_runtime.get_current_step()
+	if step.is_empty():
+		current_patterns = []
+		case_sensitive_from_profile()
+		return
+	current_patterns = evaluator.resolve_patterns(step.get("accepted_patterns", []), mission_runtime.variables)
+	_case_sensitive = step.get("case_sensitive", ShellProfile.get_profile(_profile_id).case_sensitive)
+
+func case_sensitive_from_profile() -> void:
+	_case_sensitive = ShellProfile.get_profile(_profile_id).case_sensitive
 
 func _on_input_text_changed() -> void:
 	var text: String = input_line.text
 	var ranges: Array = matcher.highlight_ranges(text, current_patterns, _case_sensitive)
-	var bbcode: String = _build_highlight_bbcode(text, ranges)
-	input_highlight.bbcode_text = bbcode
+	input_highlight.text = _build_highlight_bbcode(text, ranges)
 
 func _on_input_text_entered(text: String) -> void:
-	if text == "":
+	if text.strip_edges() == "":
+		input_line.text = ""
+		input_highlight.text = ""
 		return
 
+	_print_output("%s%s" % [prompt_label.text.strip_edges(), text], OUTPUT_INPUT)
 	command_history.append(text)
 	history_index = command_history.size()
 
 	input_line.text = ""
-	input_highlight.bbcode_text = ""
+	input_highlight.text = ""
 
-	var profile := shell_profile.get_profile(_profile_id)
-	_print_output("%s%s" % [prompt_label.text.strip_edges(), text], OUTPUT_INPUT)
-
-	# Встроенные псевдокоманды (не misionные)
 	var lower: String = text.strip_edges().to_lower()
 	if lower == "clear":
 		_clear_history()
@@ -130,26 +136,14 @@ func _on_input_text_entered(text: String) -> void:
 		input_line.grab_focus()
 		return
 	elif lower == "pwd":
-		_print_output("~\n", OUTPUT_MSG)
+		_print_output("%s\n" % [str(mission_runtime.variables.get("cwd", "~"))], OUTPUT_MSG)
 		input_line.grab_focus()
 		return
 
-	# Оценка команды через сценарный движок
 	var result: Dictionary = evaluator.evaluate(text, tokenizer, matcher, mission_runtime, _case_sensitive)
 	_handle_eval_result(result)
-
-	# Обновляем паттерны для подсветки после перехода шага
-	if result.has("advance_step") and result["advance_step"]:
-		var step: Dictionary = mission_runtime.get_current_step()
-		if step != {}:
-			current_patterns = step.get("accepted_patterns", [])
-			_case_sensitive = step.get("case_sensitive", _case_sensitive)
-
-	# Применяем переопределение приглашения (например, после SSH)
-	if result.has("prompt_override") and result["prompt_override"] != "":
-		prompt_label.text = result["prompt_override"] + " "
-	else:
-		_update_prompt()
+	_refresh_current_patterns()
+	_update_prompt()
 	input_line.grab_focus()
 
 func _handle_eval_result(result: Dictionary) -> void:
@@ -157,54 +151,40 @@ func _handle_eval_result(result: Dictionary) -> void:
 		_print_output(result["stdout"], OUTPUT_MSG)
 	if result.has("stderr") and result["stderr"] != "":
 		_print_output(result["stderr"], OUTPUT_ERROR)
-
-	if result.has("mission_completed") and result["mission_completed"]:
-		_print_output("Mission completed.", OUTPUT_SYSTEM)
-
+	if result.get("accepted", false):
+		window_manager.play_sfx("command_ok")
+	elif result.get("stderr", "") != "":
+		window_manager.play_sfx("command_error")
+	if result.get("mission_completed", false):
+		window_manager.play_sfx("mission_complete")
 	_scroll_to_bottom()
 
 func _on_mission_step_changed(step_id: String, step_index: int) -> void:
-	var step: Dictionary = mission_runtime.get_current_step()
-	if step != {}:
-		current_patterns = step.get("accepted_patterns", [])
-		_case_sensitive = step.get("case_sensitive", _case_sensitive)
-		var goal: String = step.get("goal", "")
-		_print_output("Step: %s" % [goal], OUTPUT_SYSTEM)
-		var hint_l1: String = step.get("hint_l1", "")
-		if hint_l1 != "":
-			_print_output("Hint: %s" % [hint_l1], OUTPUT_SYSTEM)
+	_refresh_current_patterns()
+	_update_prompt()
 	_save_mission_state()
 
-func _on_mission_completed(mission_id: String) -> void:
-	_print_output("Mission '%s' completed." % [mission_id], OUTPUT_SYSTEM)
-	_save_mission_state()
-	# Отмечаем миссию выполненной и открываем следующую
-	if mission_id in save_service.completed_missions:
+func _on_mission_completed(p_mission_id: String) -> void:
+	if p_mission_id in save_service.completed_missions:
 		return
-	save_service.completed_missions.append(mission_id)
-	var m: Dictionary = mission_repository.get_mission(mission_id)
-	if m != {}:
-		save_service.next_order = max(save_service.next_order, m.get("order", 1) + 1)
-	var data: Dictionary = {
-		"save_version": 1,
-		"terminal_profile": save_service.terminal_profile,
-		"completed_missions": save_service.completed_missions,
-		"next_order": save_service.next_order,
-		"active_mission_id": save_service.active_mission_id,
-		"active_step_index": save_service.active_step_index,
-		"settings": save_service.settings,
-		"mission_variables": save_service.mission_variables,
-		"mission_completed_steps": save_service.mission_completed_steps,
-	}
-	save_service.save(data)
+	save_service.completed_missions.append(p_mission_id)
+	var m: Dictionary = mission_repository.get_mission(p_mission_id)
+	if not m.is_empty():
+		save_service.next_order = max(save_service.next_order, int(m.get("order", 1)) + 1)
+	save_service.active_mission_id = ""
+	save_service.active_step_index = 0
+	save_service.mission_variables = {}
+	save_service.mission_completed_steps = []
+	active_mission_id = ""
+	save_service.save()
+	window_manager.play_sfx("mission_complete")
 
 func _on_mission_state_changed(variable: String, value: Variant) -> void:
 	_save_mission_state()
 
 func _save_mission_state() -> void:
-	if active_mission_id == "":
+	if active_mission_id == "" or mission_runtime.mission_id != active_mission_id:
 		return
-	var progress: Dictionary = mission_runtime.get_progress()
 	save_service.save_mission_state(
 		active_mission_id,
 		mission_runtime.current_step_index,
@@ -216,25 +196,23 @@ func _build_highlight_bbcode(text: String, ranges: Array) -> String:
 	if text == "":
 		return ""
 
-	var escaped: String = _escape_bbcode(text)
-	if ranges.size() == 0:
-		return escaped
+	if ranges.is_empty():
+		return _escape_bbcode(text)
 
 	var result: String = ""
 	var last_end: int = 0
-
 	for r in ranges:
-		var start: int = r.get("start", 0)
-		var end: int = r.get("end", 0)
-		if start < last_end:
+		var start: int = int(r.get("start", 0))
+		var end: int = int(r.get("end", 0))
+		if start < last_end or start >= text.length():
 			continue
+		end = mini(end, text.length())
 		if start > last_end:
 			result += _escape_bbcode(text.substr(last_end, start - last_end))
-		var token: String = text.substr(start, end - start)
-		result += "[color=%s]%s[/color]" % [HIGHLIGHT_COLOR, _escape_bbcode(token)]
+		result += "[color=%s]%s[/color]" % [HIGHLIGHT_COLOR, _escape_bbcode(text.substr(start, end - start))]
 		last_end = end
 
-	if last_end < escaped.length():
+	if last_end < text.length():
 		result += _escape_bbcode(text.substr(last_end))
 
 	return result
@@ -256,57 +234,48 @@ func _print_output(text: String, output_type: int = OUTPUT_NORMAL) -> void:
 		color = ERROR_COLOR
 	elif output_type == OUTPUT_SYSTEM:
 		color = SYSTEM_COLOR
-	elif output_type == OUTPUT_MSG:
-		color = OUTPUT_COLOR
 
 	var bbcode: String = _escape_bbcode(text)
 	if color != OUTPUT_COLOR:
 		bbcode = "[color=%s]%s[/color]" % [color, bbcode]
 
-	var line: String = bbcode + "\n"
-	history.bbcode_text += line
-
-	var lines: Array = history.bbcode_text.split("\n")
-	if lines.size() > max_history_lines:
-		lines = lines.slice(lines.size() - max_history_lines)
-		history.bbcode_text = "\n".join(lines)
+	history.text += bbcode + "\n"
+	_output_entries += 1
+	if _output_entries > max_history_lines:
+		history.text = ""
+		_output_entries = 0
+	_scroll_to_bottom()
 
 func _clear_history() -> void:
-	history.bbcode_text = ""
-	_print_output("Terminal cleared.", OUTPUT_SYSTEM)
+	history.text = ""
+	_output_entries = 0
 
 func _print_help() -> void:
-	var help_text: String = """
-Available commands:
-  clear              Clear terminal
-  help               Show this help
-  whoami             Show current user
-  pwd                Show current directory
-"""
-	_print_output(help_text, OUTPUT_SYSTEM)
+	_print_output("Available commands: clear, help, whoami, pwd", OUTPUT_SYSTEM)
 
 func _scroll_to_bottom() -> void:
 	var scroll: ScrollContainer = %ScrollContainer
-	scroll.scroll_vertical = scroll.get_max_scroll()
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	scroll.scroll_vertical = bar.max_value - bar.page
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		if event.pressed and event.keycode == KEY_UP:
+func _on_input_key(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_UP:
 			_history_navigate(-1)
 			event.accepted = true
-		elif event.pressed and event.keycode == KEY_DOWN:
+		elif event.keycode == KEY_DOWN:
 			_history_navigate(1)
 			event.accepted = true
-		elif event.pressed and event.keycode == KEY_L and event.control:
+ 		elif event.keycode == KEY_L and event.control:
 			_clear_history()
 			event.accepted = true
 
 func _history_navigate(direction: int) -> void:
-	if command_history.size() == 0:
+	if command_history.is_empty():
 		return
-
-	history_index += direction
-	history_index = clamp(history_index, 0, command_history.size() - 1)
-
-	if history_index >= 0 and history_index < command_history.size():
-		input_line.text = command_history[history_index]
+	history_index = clamp(history_index + direction, 0, command_history.size())
+	if history_index == command_history.size():
+		input_line.text = ""
+	else:
+		input_line.text = str(command_history[history_index])
+	input_line.caret_column = input_line.text.length()

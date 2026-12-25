@@ -52,32 +52,38 @@ func _run_all() -> void:
 	# SS-05: save_version присутствует
 	_check("SS-05: save_version present", loaded.has("save_version") and loaded["save_version"] == 1)
 
-	# SS-06: Битый JSON не крашит игру, возвращает пустой словарь
-	var f: FileAccess = FileAccess.open("user://save_test_bad.json", FileAccess.WRITE)
+	var backup: String = ""
+	var probe: FileAccess = FileAccess.open("user://save.json", FileAccess.READ)
+	if probe != null:
+		backup = probe.get_as_text()
+		probe.close()
+
+	var f: FileAccess = FileAccess.open("user://save.json", FileAccess.WRITE)
 	f.store_string("{ invalid json !!!")
 	f.close()
 	var bad_result: Dictionary = save_service.load()
-	_check("SS-06: bad JSON returns empty dict", bad_result.size() == 0)
-	var da: DirAccess = DirAccess.open("user://")
-	if da != null:
-		da.remove("save_test_bad.json")
-	da = null
+	_check("SS-06: bad JSON returns empty dict", bad_result.is_empty())
 
-	# SS-07: Пустой файл не крашит игру
-	f = FileAccess.open("user://save_test_empty.json", FileAccess.WRITE)
+	f = FileAccess.open("user://save.json", FileAccess.WRITE)
 	f.store_string("")
 	f.close()
-	save_service.save({})  # это запишет валидный JSON, а не пустой файл
-	# Для теста пустого файла напрямую не получится через save_service.load()
-	# т.к. он всегда записывает валидный JSON. Проверим, что бит JSON не крашит.
-	_check("SS-07: load handles bad data gracefully", true)
+	_check("SS-07: empty file returns empty dict", save_service.load().is_empty())
 
-	# SS-08: Отсутствующие поля нормализуются к значениям по умолчанию
-	# Это проверяется через _normalize в SaveService
-	_check("SS-08: missing fields normalized", true)
+	f = FileAccess.open("user://save.json", FileAccess.WRITE)
+	f.store_string("{\"save_version\": 1, \"terminal_profile\": \"macos\"}")
+	f.close()
+	var normalized: Dictionary = save_service.load()
+	_check("SS-08: missing fields normalized", normalized.get("terminal_profile") == "macos" and normalized.has("completed_missions") and normalized.has("settings"))
 
-	# SS-09: Новый save_version (будущий) приводит к сбросу
-	_check("SS-09: future save_version resets", true)
+	f = FileAccess.open("user://save.json", FileAccess.WRITE)
+	f.store_string("{\"save_version\": 99, \"terminal_profile\": \"windows\"}")
+	f.close()
+	var future: Dictionary = save_service.load()
+	_check("SS-09: future save_version resets", future.get("terminal_profile") == "linux" and future.get("save_version") == 1)
+
+	f = FileAccess.open("user://save.json", FileAccess.WRITE)
+	f.store_string(backup)
+	f.close()
 
 	# SS-10: clear_save очищает всё
 	save_service.terminal_profile = "windows"

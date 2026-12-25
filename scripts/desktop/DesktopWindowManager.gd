@@ -13,13 +13,51 @@ var focused_app_id: String = ""
 
 const WINDOWS_CONTAINER_PATH: NodePath = NodePath("/root/Desktop/WindowsContainer")
 const APP_WINDOW_SCENE: String = "res://scenes/windows/AppWindow.tscn"
+const APP_ICONS: Dictionary = {
+	"terminal": "res://assets/icons/terminal.svg",
+	"freelance": "res://assets/icons/freelance.svg",
+	"browser": "res://assets/icons/browser.svg",
+	"mail": "res://assets/icons/mail.svg",
+	"files": "res://assets/icons/files.svg",
+	"settings": "res://assets/icons/settings.svg",
+}
+const SFX: Dictionary = {
+	"window_open": "res://assets/audio/window_open.wav",
+	"window_close": "res://assets/audio/window_close.wav",
+	"click": "res://assets/audio/click.wav",
+	"command_ok": "res://assets/audio/command_ok.wav",
+	"command_error": "res://assets/audio/command_error.wav",
+	"mission_complete": "res://assets/audio/mission_complete.wav",
+	"notification": "res://assets/audio/notification.wav",
+}
+
+var _sound_players: Dictionary = {}
 
 func _ready() -> void:
-	pass
+	for key in SFX:
+		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		player.stream = load(SFX[key])
+		player.volume_db = -12.0
+		add_child(player)
+		_sound_players[key] = player
+
+func play_sfx(sound_id: String) -> void:
+	if _sound_players.has(sound_id):
+		var player: AudioStreamPlayer = _sound_players[sound_id]
+		player.play()
+
+func set_sfx_volume(percent: float) -> void:
+	var db: float = -60.0 if percent <= 0.0 else linear_to_db(clamp(percent / 100.0, 0.0, 1.0)) - 12.0
+	for player in _sound_players.values():
+		player.volume_db = db
 
 func open_window(app_id: String, content_scene_path: String, title: String, min_size: Vector2 = Vector2(400, 300)) -> void:
 	if windows.has(app_id):
-		focus_window(app_id)
+		var existing: AppWindow = windows[app_id]
+		if existing.is_maximized() or not existing.visible:
+			restore_window(app_id)
+		else:
+			focus_window(app_id)
 		return
 
 	var window_scene: PackedScene = load(APP_WINDOW_SCENE)
@@ -27,62 +65,67 @@ func open_window(app_id: String, content_scene_path: String, title: String, min_
 		push_error("DesktopWindowManager: cannot load AppWindow scene")
 		return
 
-	var window: AppWindow = window_scene.instantiate()
-	window.app_id = app_id
-	window.title = title
-	window.min_size = min_size
-
 	var content_scene: PackedScene = load(content_scene_path)
 	if content_scene == null:
 		push_error("DesktopWindowManager: cannot load content scene %s" % [content_scene_path])
 		return
-
-	var content: Node = content_scene.instantiate()
-	window.add_content(content)
 
 	var container: Control = get_node(WINDOWS_CONTAINER_PATH)
 	if container == null:
 		push_error("DesktopWindowManager: WindowsContainer not found at %s" % [WINDOWS_CONTAINER_PATH])
 		return
 
+	var window: AppWindow = window_scene.instantiate()
+	window.app_id = app_id
+	window.title = title
+	window.min_size = min_size
 	container.add_child(window)
+	if APP_ICONS.has(app_id):
+		window.set_title_icon(load(APP_ICONS[app_id]))
+	window.add_content(content_scene.instantiate())
 	window.bring_to_front()
 
 	windows[app_id] = window
 	window_order.append(app_id)
 	focused_app_id = app_id
 
-	window.connect("closed", Callable(self, "_on_window_closed").bind(app_id))
-	window.connect("focused", Callable(self, "_on_window_focus_request").bind(app_id))
+	window.connect("closed", Callable(self, "_on_window_closed"))
+	window.connect("focused", Callable(self, "_on_window_focus_request"))
 
+	play_sfx("window_open")
 	window_opened.emit(app_id, window)
 
 func close_window(app_id: String) -> void:
 	if not windows.has(app_id):
 		return
 	var window: AppWindow = windows[app_id]
-	window.disconnect("closed", Callable(self, "_on_window_closed").bind(app_id))
-	window.disconnect("focused", Callable(self, "_on_window_focus_request").bind(app_id))
+	window.disconnect("closed", Callable(self, "_on_window_closed"))
+	window.disconnect("focused", Callable(self, "_on_window_focus_request"))
 	window.queue_free()
 	windows.erase(app_id)
 	window_order.erase(app_id)
 	if focused_app_id == app_id:
-		focused_app_id = window_order.back() if window_order.size() > 0 else ""
-		if focused_app_id != "":
-			focus_window(focused_app_id)
+		focused_app_id = ""
+		for candidate in window_order:
+			var other: AppWindow = windows[candidate]
+			if other.visible:
+				focus_window(candidate)
+				break
+	play_sfx("window_close")
 	window_closed.emit(app_id)
 
 func focus_window(app_id: String) -> void:
 	if not windows.has(app_id):
 		return
 	var window: AppWindow = windows[app_id]
+	if not window.visible:
+		window.restore()
 	window.bring_to_front()
 
 	window_order.erase(app_id)
 	window_order.append(app_id)
 
 	focused_app_id = app_id
-	window.focused.emit(app_id)
 	window_focused.emit(app_id)
 
 func minimize_window(app_id: String) -> void:
@@ -90,6 +133,18 @@ func minimize_window(app_id: String) -> void:
 		return
 	var window: AppWindow = windows[app_id]
 	window.minimize()
+	if focused_app_id == app_id:
+		focused_app_id = ""
+		var next_focus: String = ""
+		for candidate in window_order:
+			if candidate != app_id and windows[candidate].visible:
+				next_focus = candidate
+				break
+		if next_focus != "":
+			focus_window(next_focus)
+		else:
+			window_focused.emit("")
+	play_sfx("click")
 	window_minimized.emit(app_id)
 
 func maximize_window(app_id: String) -> void:
@@ -100,16 +155,24 @@ func maximize_window(app_id: String) -> void:
 		window.restore()
 	else:
 		window.maximize()
+	play_sfx("click")
 
 func restore_window(app_id: String) -> void:
 	if not windows.has(app_id):
 		return
 	var window: AppWindow = windows[app_id]
 	window.restore()
+	focus_window(app_id)
 	window_restored.emit(app_id)
 
 func get_app_window(app_id: String) -> AppWindow:
 	return windows.get(app_id, null)
+
+func get_app_content(app_id: String) -> Node:
+	var window: AppWindow = windows.get(app_id, null)
+	if window == null or window.content_area == null or window.content_area.get_child_count() == 0:
+		return null
+	return window.content_area.get_child(0)
 
 func is_window_open(app_id: String) -> bool:
 	return windows.has(app_id)
@@ -125,4 +188,5 @@ func _on_window_closed(app_id: String) -> void:
 		close_window(app_id)
 
 func _on_window_focus_request(app_id: String) -> void:
-	focus_window(app_id)
+	if focused_app_id != app_id:
+		focus_window(app_id)

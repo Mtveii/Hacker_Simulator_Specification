@@ -9,6 +9,8 @@ extends Control
 
 var virtual_fs: Dictionary = {}
 var selected_path: String = ""
+var _folder_icon: Texture2D = load("res://assets/icons/folder.svg")
+var _file_icon: Texture2D = load("res://assets/icons/file.svg")
 
 func _ready() -> void:
 	tree.item_selected.connect(_on_tree_item_selected)
@@ -65,7 +67,10 @@ func _populate_tree(parent_path: String, node: Dictionary) -> void:
 		item_id.set_text(0, name)
 		item_id.set_metadata(0, parent_path + name)
 		if child.get("type", "") == "dir":
+			item_id.set_icon(0, _folder_icon)
 			_populate_tree(parent_path + name + "/", child)
+		else:
+			item_id.set_icon(0, _file_icon)
 
 func _on_tree_item_selected(item: TreeItem, column: int) -> void:
 	var path: String = item.get_metadata(column)
@@ -74,14 +79,14 @@ func _on_tree_item_selected(item: TreeItem, column: int) -> void:
 
 	var node: Dictionary = _get_node_at_path(path)
 	if node == {}:
-		view_content.bbcode_text = ""
+		view_content.text = ""
 		return
 
 	if node.get("type", "") == "file":
 		var content: String = node.get("content", "")
-		view_content.bbcode_text = _escape_bbcode(content)
+		view_content.text = _escape_bbcode(content)
 	else:
-		view_content.bbcode_text = "[color=8e9aaf]Папка[/color]"
+		view_content.text = "[color=8e9aaf]Папка[/color]"
 
 func _get_node_at_path(path: String) -> Dictionary:
 	var parts: Array = path.split("/")
@@ -99,9 +104,4 @@ func _get_node_at_path(path: String) -> Dictionary:
 	return current
 
 func _escape_bbcode(text: String) -> String:
-	var result: String = text
-	result = result.replace("&", "&amp;")
-	result = result.replace("<", "&lt;")
-	result = result.replace(">", "&gt;")
-	result = result.replace("\n", "\n")
-	return result
+	return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("[", "&#91;").replace("]", "&#93;")

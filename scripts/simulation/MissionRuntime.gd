@@ -16,35 +16,36 @@ var is_completed: bool = false
 var attempts_by_step: Dictionary = {}
 
 var _current_profile_data: Dictionary = {}
+var _evaluator: CommandEvaluator = CommandEvaluator.new()
 
 func _ready() -> void:
 	pass
 
-func start_mission(mission_id: String, profile_id: String, repository: MissionRepository) -> bool:
-	var mission: Dictionary = repository.get_mission(mission_id)
-	if mission == {}:
-		push_error("MissionRuntime: mission not found: %s" % [mission_id])
+func start_mission(p_mission_id: String, p_profile_id: String, repository: MissionRepository) -> bool:
+	var mission: Dictionary = repository.get_mission(p_mission_id)
+	if mission.is_empty():
+		push_error("MissionRuntime: mission not found: %s" % [p_mission_id])
 		return false
 
 	var profiles: Dictionary = mission.get("profiles", {})
-	if not profiles.has(profile_id):
-		push_error("MissionRuntime: profile '%s' not supported by mission '%s'" % [profile_id, mission_id])
+	if not profiles.has(p_profile_id):
+		push_error("MissionRuntime: profile '%s' not supported by mission '%s'" % [p_profile_id, p_mission_id])
 		return false
 
-	self.mission_id = mission_id
-	self.mission_data = mission
-	self.profile_id = profile_id
-	self.current_step_index = 0
-	self.completed_step_ids = []
-	self.variables = {}
-	self.is_completed = false
-	self.attempts_by_step = {}
-	self._current_profile_data = profiles.get(profile_id, {})
+	mission_id = p_mission_id
+	mission_data = mission
+	profile_id = p_profile_id
+	current_step_index = 0
+	completed_step_ids = []
+	variables = {}
+	is_completed = false
+	attempts_by_step = {}
+	_current_profile_data = profiles.get(p_profile_id, {})
 
 	var context: Dictionary = mission.get("context", {})
-	if context.has("variables"):
-		for key in context.get("variables", {}):
-			variables[key] = context.get("variables", {})[key]
+	var initial_vars: Dictionary = context.get("variables", {})
+	for key in initial_vars:
+		variables[key] = initial_vars[key]
 
 	emit_step_changed()
 	return true
@@ -66,7 +67,7 @@ func get_step_by_id(step_id: String) -> Dictionary:
 
 func get_hint(level: int) -> String:
 	var step: Dictionary = get_current_step()
-	if step == {}:
+	if step.is_empty():
 		return ""
 	match level:
 		1:
@@ -79,140 +80,61 @@ func get_hint(level: int) -> String:
 			return ""
 
 func evaluate_command(input: String, tokenizer: Object, matcher: Object, case_sensitive: bool) -> Dictionary:
-	var result: Dictionary = {
-		"accepted": false,
-		"stdout": "",
-		"stderr": "",
-		"exit_code": 1,
-		"advance_step": false,
-		"mission_completed": false,
-		"prompt_override": null,
-		"ui_event": ""
-	}
+	return _evaluator.evaluate(input, tokenizer, matcher, self, case_sensitive)
 
-	if is_completed:
-		result["stderr"] = "bash: mission already completed\n"
-		result["exit_code"] = 1
-		return result
+func record_attempt(step_id: String) -> void:
+	attempts_by_step[step_id] = int(attempts_by_step.get(step_id, 0)) + 1
 
-	var step: Dictionary = get_current_step()
-	if step == {}:
-		result["stderr"] = "bash: no active step\n"
-		result["exit_code"] = 1
-		return result
-
-	attempts_by_step[step.get("id", "")] = attempts_by_step.get(step.get("id", ""), 0) + 1
-
-	var token_result: Dictionary = tokenizer.tokenize(input)
-	if token_result.get("error", 0) != 0:
-		result["stderr"] = "bash: syntax error: %s\n" % [token_result.get("error_message", "")]
-		result["exit_code"] = 1
-		return result
-
-	var patterns: Array = step.get("accepted_patterns", [])
-	var cs: bool = step.get("case_sensitive", case_sensitive)
-	var match_result: Dictionary = matcher.match_tokens(token_result.get("tokens", []), patterns, cs)
-
-	if match_result.get("matched", false):
-		result["accepted"] = true
-		result["advance_step"] = true
-		var success: Dictionary = step.get("success", {})
-		result["stdout"] = success.get("stdout", "")
-		result["stderr"] = success.get("stderr", "")
-		result["exit_code"] = success.get("exit_code", 0)
-
-		var state_changes: Dictionary = step.get("state_changes", {})
-		if state_changes.size() > 0:
-			_apply_state_changes(state_changes)
-
-		var next_step: Variant = step.get("next_step", null)
-		if next_step == null or next_step == "":
-			is_completed = true
-			result["mission_completed"] = true
-			mission_completed.emit(mission_id)
-		else:
-			_current_advance_to_step(next_step)
-
-		emit_step_changed()
-	else:
-		var error_cases: Array = step.get("error_cases", [])
-		var matched_error: Dictionary = {}
-		for ec in error_cases:
-			var ec_tokens: Array = ec.get("match_tokens", [])
-			if _tokens_equal_arrays(token_result.get("tokens", []), ec_tokens, cs):
-				matched_error = ec
-				break
-
-		if matched_error.size() > 0:
-			result["stdout"] = matched_error.get("stdout", "")
-			result["stderr"] = matched_error.get("stderr", "")
-			result["exit_code"] = matched_error.get("exit_code", 1)
-		else:
-			var fallback: Dictionary = step.get("fallback_error", {})
-			result["stdout"] = fallback.get("stdout", "")
-			result["stderr"] = fallback.get("stderr", "")
-			result["exit_code"] = fallback.get("exit_code", 1)
-
-	return result
-
-func _apply_state_changes(changes: Dictionary) -> void:
+func apply_state_changes(changes: Dictionary, vars_dict: Dictionary = variables) -> void:
 	for key in changes:
-		var value: Variant = changes[key]
+		var raw_value: Variant = changes[key]
+		var value: Variant = raw_value
+		if raw_value is Dictionary and raw_value.has("state_value"):
+			value = vars_dict.get(str(raw_value["state_value"]), raw_value)
 		variables[key] = value
 		state_changed.emit(key, value)
 
-func _current_advance_to_step(next_step_id: String) -> void:
-	completed_step_ids.append(_current_profile_data.get("steps", [])[current_step_index].get("id", ""))
+func advance_to_step(next_step_id: String) -> void:
 	var steps: Array = _current_profile_data.get("steps", [])
-	var new_index: int = -1
+	if current_step_index >= 0 and current_step_index < steps.size():
+		completed_step_ids.append(steps[current_step_index].get("id", ""))
 	for i in range(steps.size()):
 		if steps[i].get("id", "") == next_step_id:
-			new_index = i
-			break
-	if new_index >= 0:
-		current_step_index = new_index
-		emit_step_changed()
+			current_step_index = i
+			emit_step_changed()
+			return
+	push_error("MissionRuntime: unknown next_step '%s'" % [next_step_id])
+
+func complete_mission() -> void:
+	var steps: Array = _current_profile_data.get("steps", [])
+	if current_step_index >= 0 and current_step_index < steps.size():
+		var current_id: String = str(steps[current_step_index].get("id", ""))
+		if not current_id in completed_step_ids:
+			completed_step_ids.append(current_id)
+	is_completed = true
+	emit_step_changed()
+	mission_completed.emit(mission_id)
 
 func can_attempt_future_step(step_id: String) -> bool:
-	var step: Dictionary = get_step_by_id(step_id)
-	if step == {}:
-		return false
 	var steps: Array = _current_profile_data.get("steps", [])
-	var step_index: int = -1
 	for i in range(steps.size()):
 		if steps[i].get("id", "") == step_id:
-			step_index = i
-			break
-	return step_index <= current_step_index
+			return i <= current_step_index
+	return false
 
 func get_progress() -> Dictionary:
+	var steps: Array = _current_profile_data.get("steps", [])
 	return {
 		"mission_id": mission_id,
 		"current_step_index": current_step_index,
-		"total_steps": _current_profile_data.get("steps", []).size(),
+		"total_steps": steps.size(),
 		"completed_steps": completed_step_ids.duplicate(),
 		"is_completed": is_completed,
 		"variables": variables.duplicate()
 	}
 
 func emit_step_changed() -> void:
-	emit_step_changed_signal(get_current_step().get("id", ""), current_step_index)
+	step_changed.emit(get_current_step().get("id", ""), current_step_index)
 
 func notify_step_changed() -> void:
-	emit_step_changed_signal(get_current_step().get("id", ""), current_step_index)
-
-func emit_step_changed_signal(step_id: String, step_index: int) -> void:
-	step_changed.emit(step_id, step_index)
-
-func _tokens_equal_arrays(a: Array, b: Array, case_sensitive: bool) -> bool:
-	if a.size() != b.size():
-		return false
-	for i in range(a.size()):
-		if not _tokens_equal(a[i], b[i], case_sensitive):
-			return false
-	return true
-
-func _tokens_equal(a: Variant, b: Variant, case_sensitive: bool) -> bool:
-	if case_sensitive:
-		return str(a) == str(b)
-	return str(a).to_lower() == str(b).to_lower()
+	emit_step_changed()

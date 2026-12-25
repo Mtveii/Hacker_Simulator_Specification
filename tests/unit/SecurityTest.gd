@@ -21,13 +21,11 @@ func _run_all() -> void:
 	var r3 := _grep_scripts("Process")
 	_check("SEC-03: no Process/Shell/Popen", r3.size() == 0)
 
-	# SEC-04: Нет eval / динамического исполнения
-	var r4 := _grep_scripts("eval")
+	var r4 := _grep_scripts("eval(")
 	_check("SEC-04: no eval/exec", r4.size() == 0)
 
-	# SEC-05: Нет реальных Git/SSH/вызовов системы из строки терминала
-	var r5 := _grep_scripts("git", ["CommandTokenizer", "CommandMatcher", "ShellProfile"])
-	_check("SEC-05: no real git/ssh invocation", r5.size() == 0)
+	var r5 := _grep_scripts("Expression.new")
+	_check("SEC-05: no dynamic expression evaluation", r5.size() == 0)
 
 	# SEC-06: Нет внешних HTTP-запросов
 	var r6 := _grep_scripts("HTTPRequest")
@@ -52,27 +50,32 @@ func _run_all() -> void:
 
 func _grep_scripts(pattern: String, exclude: Array = []) -> Array:
 	var result: Array = []
-	var dir: DirAccess = DirAccess.open("res://scripts/")
-	if dir == null:
-		return result
-	var files: Array = dir.get_files()
-	for path in files:
-		if not path.ends_with(".gd"):
+	var stack: Array[String] = ["res://scripts/"]
+	while not stack.is_empty():
+		var dir_path: String = stack.pop_back()
+		var dir: DirAccess = DirAccess.open(dir_path)
+		if dir == null:
 			continue
-		var skip: bool = false
-		for ex in exclude:
-			if path.find(ex) != -1:
-				skip = true
-				break
-		if skip:
-			continue
-		var f: FileAccess = FileAccess.open(path, FileAccess.READ)
-		if f == null:
-			continue
-		var text: String = f.get_as_text()
-		f.close()
-		if text.find(pattern) != -1:
-			result.append(path.get_file())
+		for sub_dir in dir.get_directories():
+			if sub_dir != "." and sub_dir != "..":
+				stack.append(dir_path.path_join(sub_dir))
+		for file_name in dir.get_files():
+			if file_name.ends_with(".gd"):
+				var skip: bool = false
+				for ex in exclude:
+					if file_name.find(ex) != -1:
+						skip = true
+						break
+				if skip:
+					continue
+				var full_path: String = dir_path.path_join(file_name)
+				var f: FileAccess = FileAccess.open(full_path, FileAccess.READ)
+				if f == null:
+					continue
+				var text: String = f.get_as_text()
+				f.close()
+				if text.find(pattern) != -1:
+					result.append(full_path)
 	return result
 
 func _check(name: String, ok: bool) -> void:

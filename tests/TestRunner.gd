@@ -1,0 +1,36 @@
+extends SceneTree
+
+const TEST_SCRIPTS: Array[String] = [
+	"res://tests/unit/TokenizerTest.gd",
+	"res://tests/unit/MatcherTest.gd",
+	"res://tests/unit/MissionRuntimeTest.gd",
+	"res://tests/unit/QAChecklistTest.gd",
+	"res://tests/unit/SaveServiceTest.gd",
+	"res://tests/unit/SecurityTest.gd",
+	"res://tests/unit/AuditRegressionTest.gd",
+	"res://tests/integration/DesktopSmokeTest.gd",
+	"res://tests/integration/CampaignFlowTest.gd",
+]
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var total_passed: int = 0
+	var total_failed: int = 0
+	for path in TEST_SCRIPTS:
+		if not ResourceLoader.exists(path):
+			continue
+		var script: GDScript = load(path)
+		if script == null:
+			print("LOAD FAIL: %s" % [path])
+			total_failed += 1
+			continue
+		var node: Node = script.new()
+		root.add_child(node)
+		total_passed += int(node.get("passed"))
+		total_failed += int(node.get("failed"))
+		root.remove_child(node)
+		node.free()
+	print("ALL TESTS: %d passed, %d failed" % [total_passed, total_failed])
+	quit(1 if total_failed > 0 else 0)

@@ -6,8 +6,11 @@ const SCHEMA_VERSION: int = 1
 
 var missions: Dictionary = {}
 
-func _ready() -> void:
+func _init() -> void:
 	load_all_missions()
+
+func _ready() -> void:
+	pass
 
 func load_all_missions() -> void:
 	missions = {}
@@ -32,8 +35,7 @@ func load_mission(path: String) -> Dictionary:
 	var text: String = f.get_as_text()
 	f.close()
 
-	var json: JSON = JSON.new()
-	var parsed: Variant = json.parse(text)
+	var parsed: Variant = JSON.parse_string(text)
 	if parsed == null or not (parsed is Dictionary):
 		push_error("MissionRepository: invalid JSON in %s" % [path])
 		return {}
@@ -82,7 +84,6 @@ func _validate(m: Dictionary) -> bool:
 			push_error("MissionRepository: unknown profile '%s'" % [pid])
 			return false
 
-	var step_ids: Array = []
 	for pid in profiles.keys():
 		var profile: Dictionary = profiles.get(pid, {})
 		if not profile.has("steps"):
@@ -92,6 +93,7 @@ func _validate(m: Dictionary) -> bool:
 		if steps.size() == 0:
 			push_error("MissionRepository: profile '%s' has no steps" % [pid])
 			return false
+		var step_ids: Array = []
 		for step in steps:
 			if not _validate_step(step):
 				return false
@@ -111,7 +113,42 @@ func _validate(m: Dictionary) -> bool:
 				if not step_map.has(next):
 					push_error("MissionRepository: step '%s' references unknown next_step '%s'" % [step.get("id", ""), str(next)])
 					return false
+				if _has_cycle(step.get("id", ""), step_map):
+					push_error("MissionRepository: cycle detected at step '%s'" % [step.get("id", "")])
+					return false
+			if not _validate_tokens(step.get("accepted_patterns", []), m.get("context", {}).get("variables", {})):
+				return false
 
+	var materials: Dictionary = m.get("materials", {})
+	for mail_id in materials.get("mail_ids", []):
+		if not FileAccess.file_exists("res://data/mail/%s.json" % [str(mail_id)]):
+			push_error("MissionRepository: missing mail material '%s'" % [str(mail_id)])
+			return false
+	for page_id in materials.get("browser_pages", []):
+		if not FileAccess.file_exists("res://data/browser/%s.json" % [str(page_id)]):
+			push_error("MissionRepository: missing browser page '%s'" % [str(page_id)])
+			return false
+
+	return true
+
+func _has_cycle(start_id: String, step_map: Dictionary) -> bool:
+	var visited: Dictionary = {}
+	var current: String = start_id
+	while current != "" and step_map.has(current):
+		if visited.has(current):
+			return true
+		visited[current] = true
+		var next: Variant = step_map[current].get("next_step", null)
+		current = str(next) if next != null else ""
+	return false
+
+func _validate_tokens(patterns: Array, variables: Dictionary) -> bool:
+	for p in patterns:
+		for tok in p.get("tokens", []):
+			if tok is Dictionary and tok.has("state_value"):
+				if not variables.has(str(tok["state_value"])):
+					push_error("MissionRepository: unknown state_value '%s'" % [str(tok["state_value"])])
+					return false
 	return true
 
 func _validate_step(s: Dictionary) -> bool:

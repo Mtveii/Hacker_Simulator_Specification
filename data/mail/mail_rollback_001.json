@@ -1,0 +1,12 @@
+{
+  "id": "mail_rollback_001",
+  "subject": "Откат после сломанного деплоя",
+  "from": "ops@northstar.local",
+  "to": "player@workstation.local",
+  "date": "2024-01-15",
+  "read": false,
+  "body": "Здравствуйте,\n\nПосле последнего развёртывания сервис demo-app перестал запускаться. Пожалуйста, посмотрите историю коммитов и откатите репозиторий к последнему стабильному состоянию.\n\nСтабильный коммит: a1b2c3d (Fix critical security patch)\nПроблемный коммит: d4e5f6a\n\nПосле отката проверьте состояние рабочей копии.\n\nС уважением,\nNorthstar Studio",
+  "links": [
+    {"label": "Репозиторий demo-app", "url": "local://git_repo_demo_app"}
+  ]
+}
