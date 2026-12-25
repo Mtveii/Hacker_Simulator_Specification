@@ -6,57 +6,161 @@ on:
   pull_request:
     branches: [ main, master ]
 
-jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
+  GODOT_URL: https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION }}/${{ env.GODOT_ARCHIVE }}
+  GODOT_BIN: /tmp/godot/Godot_v4.8-stable_linux.x86_64
 
+jobs:
+  lint:
+    name: Lint GDScript syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Godot 4.8
+      - name: Install Godot ${{ env.GODOT_VERSION }}
         run: |
-          wget -q https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O godot.zip
+          wget -q ${{ env.GODOT_URL }} -O godot.zip
           unzip -q godot.zip -d /tmp/godot
-          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          chmod +x ${{ env.GODOT_BIN }}
           echo "/tmp/godot" >> $GITHUB_PATH
 
       - name: Verify Godot version
         run: godot --version
 
       - name: Import assets and verify project loads (headless)
-        run: |
-          godot --headless --path . --editor --quit
+        run: godot --headless --path . --editor --quit
 
-      - name: Run unit and integration tests
+      - name: Syntax-check all GDScript files
+        run: |
+          failed=0
+          for f in $(find scripts tests -name '*.gd'); do
+            echo "Checking: $f"
+            if ! godot --headless --path . --check-only -s "$f" >/dev/null 2>&1; then
+              echo "SYNTAX ERROR: $f"
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          echo "All GDScript files pass syntax check."
+
+      - name: Validate mission/mail/browser/example JSON files
+        run: |
+          failed=0
+          for f in data/missions/*.json data/mail/*.json data/browser/*.json examples/*.json; do
+            if [ -f "$f" ]; then
+              echo "Validating: $f"
+              if ! python3 -c "import json; json.load(open('$f'))" >/dev/null 2>&1; then
+                echo "INVALID JSON: $f"
+                failed=1
+              fi
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          echo "All JSON files are valid."
+
+  test:
+    name: Run unit and integration tests
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          wget -q ${{ env.GODOT_URL }} -O godot.zip
+          unzip -q godot.zip -d /tmp/godot
+          chmod +x ${{ env.GODOT_BIN }}
+          echo "/tmp/godot" >> $GITHUB_PATH
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Import assets (warm cache)
+        run: godot --headless --path . --editor --quit
+
+      - name: Run TestRunner (all unit + integration tests)
         run: |
           godot --headless --path . -s res://tests/TestRunner.gd
 
-      - name: Check for security violations
+      - name: Upload test artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: |
+            godot.log
+            ~/.local/share/godot/app_userdata/Hacker Simulator/
+
+  security:
+    name: Security scan (no OS/shell/eval execution)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for forbidden OS/process/shell/eval usage
         run: |
           if grep -rnE 'OS\.execute|OS\.execute_with_pipe|\bProcess\b|\bShell\b|\bPopen\b|\beval\(|Expression\.new|HTTPRequest' scripts/ scenes/; then
-            echo "ERROR: Security violation found (OS/process/shell/eval usage)"
+            echo "ERROR: Security violation found — player input must never be executed by the host OS."
             exit 1
           fi
-          echo "Security check passed: no OS/process/shell execution found."
+          echo "Security check passed: no OS/process/shell/eval usage found."
 
-      - name: Validate mission JSON files
+  assets:
+    name: Check required assets present
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required assets exist and are non-empty
         run: |
-          for f in data/missions/*.json data/mail/*.json data/browser/*.json examples/*.json; do
-            if [ -f "$f" ]; then
-              python3 -c "import json; json.load(open('$f'))" && echo "OK: $f" || { echo "INVALID JSON: $f"; exit 1; }
+          failed=0
+          for f in \
+            assets/icons/icon.svg \
+            assets/fonts/ui.ttf \
+            assets/fonts/mono.ttf \
+            assets/wallpapers/desktop_default.webp \
+            assets/audio/click.wav \
+            assets/audio/command_ok.wav \
+            assets/audio/command_error.wav \
+            assets/audio/mission_complete.wav; do
+            if [ ! -s "$f" ]; then
+              echo "MISSING OR EMPTY ASSET: $f"
+              failed=1
             fi
           done
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          echo "All required assets are present."
 
-      - name: Check required assets
+  build:
+    name: Verify project exports/builds
+    needs: [lint, test, security, assets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
         run: |
-          for f in assets/icons/icon.svg assets/fonts/ui.ttf assets/fonts/mono.ttf assets/wallpapers/desktop_default.webp assets/audio/click.wav; do
-            test -s "$f" || { echo "MISSING ASSET: $f"; exit 1; }
-          done
-          echo "All required assets present."
+          wget -q ${{ env.GODOT_URL }} -O godot.zip
+          unzip -q godot.zip -d /tmp/godot
+          chmod +x ${{ env.GODOT_BIN }}
+          echo "/tmp/godot" >> $GITHUB_PATH
 
-      - name: Save artifacts
+      - name: Headless project load check
+        run: godot --headless --path . --editor --quit
+
+      - name: Save project artifact
         uses: actions/upload-artifact@v4
         with:
           name: godot-project
