@@ -5,20 +5,27 @@ extends Control
 @onready var btn_back: Button = %BtnBack
 @onready var btn_forward: Button = %BtnForward
 @onready var btn_refresh: Button = %BtnRefresh
+@onready var btn_home: Button = %BtnHome
+@onready var btn_bookmark: Button = %BtnBookmark
+@onready var bookmarks_bar: HBoxContainer = %BookmarksBar
 @onready var page_view: RichTextLabel = %PageView
 
 var pages: Dictionary = {}
 var history: Array = []
 var history_index: int = -1
 var current_page_id: String = ""
+var bookmarks: Array[String] = ["browser_index"]
 
 func _ready() -> void:
 	btn_back.pressed.connect(_on_back_pressed)
 	btn_forward.pressed.connect(_on_forward_pressed)
 	btn_refresh.pressed.connect(_on_refresh_pressed)
+	btn_home.pressed.connect(_on_home_pressed)
+	btn_bookmark.pressed.connect(_on_bookmark_pressed)
 	address_bar.text_submitted.connect(_on_address_submitted)
 	page_view.meta_clicked.connect(_on_meta_clicked)
 	_load_pages()
+	_rebuild_bookmarks_bar()
 	_open_page("browser_index")
 
 func _load_pages() -> void:
@@ -34,7 +41,11 @@ func _load_pages() -> void:
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		f.close()
 		if parsed is Dictionary:
-			pages[str(parsed.get("id", ""))] = parsed
+			var id: String = str(parsed.get("id", ""))
+			if id != "":
+				pages[id] = parsed
+				if id != "browser_index" and bookmarks.size() < 5 and not (id in bookmarks):
+					bookmarks.append(id)
 
 func _open_page(page_id: String) -> void:
 	if not pages.has(page_id):
@@ -57,13 +68,17 @@ func _open_page(page_id: String) -> void:
 func _show_not_found(page_id: String) -> void:
 	current_page_id = ""
 	address_bar.text = "local://%s" % [page_id]
-	page_view.text = "[color=#dc2626]Страница не найдена: local://%s[/color]" % [_escape_bbcode(page_id)]
+	page_view.text = "[color=#dc2626]Страница не найдена: local://%s[/color]\n\n[url=local://browser_index]Вернуться на главную[/url]" % [_escape_bbcode(page_id)]
 	_btn_update()
 
 func _on_address_submitted(text: String) -> void:
 	var url: String = text.strip_edges()
-	if url.begins_with("local://"):
+	if url == "":
+		_open_page("browser_index")
+	elif url.begins_with("local://"):
 		_open_page(url.substr(8))
+	elif pages.has(url):
+		_open_page(url)
 	else:
 		_show_not_found(url)
 
@@ -72,6 +87,32 @@ func _on_back_pressed() -> void:
 
 func _on_forward_pressed() -> void:
 	_navigate_history(1)
+
+func _on_home_pressed() -> void:
+	_open_page("browser_index")
+
+func _on_bookmark_pressed() -> void:
+	if current_page_id == "":
+		return
+	if current_page_id in bookmarks:
+		bookmarks.erase(current_page_id)
+	else:
+		bookmarks.append(current_page_id)
+	_rebuild_bookmarks_bar()
+	_btn_update()
+
+func _rebuild_bookmarks_bar() -> void:
+	for child in bookmarks_bar.get_children():
+		child.queue_free()
+	for page_id in bookmarks:
+		var btn: Button = Button.new()
+		var page: Dictionary = pages.get(page_id, {})
+		btn.text = str(page.get("title", page_id))
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.tooltip_text = "local://%s" % [page_id]
+		var captured_id: String = page_id
+		btn.pressed.connect(func(): _open_page(captured_id))
+		bookmarks_bar.add_child(btn)
 
 func _navigate_history(delta: int) -> void:
 	var next_index: int = history_index + delta
@@ -96,6 +137,13 @@ func _on_meta_clicked(meta: Variant) -> void:
 func _btn_update() -> void:
 	btn_back.disabled = history_index <= 0
 	btn_forward.disabled = history_index >= history.size() - 1
+	btn_bookmark.disabled = current_page_id == ""
+	if current_page_id != "" and current_page_id in bookmarks:
+		btn_bookmark.text = "★"
+		btn_bookmark.tooltip_text = "Удалить из закладок"
+	else:
+		btn_bookmark.text = "☆"
+		btn_bookmark.tooltip_text = "Добавить в закладки"
 
 func open_page(page_id: String) -> void:
 	_open_page(page_id)
