@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/apps/files/FilesApp.gd" id="1"]
 
 [node name="FilesApp" type="Control"]
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -11,7 +11,7 @@ grow_vertical=2
 script=ExtResource("1")
 
 [node name="HSplit" type="HSplitContainer" parent="."]
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -27,7 +27,7 @@ theme_override_font_sizes/font_size=16
 
 [node name="FileTree" type="Tree" parent="HSplit/TreePanel"]
 unique_name_in_owner=true
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -46,7 +46,7 @@ theme_override_font_sizes/font_size=13
 
 [node name="ViewContent" type="RichTextLabel" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -54,5 +54,5 @@ grow_vertical=2
 size_flags_vertical=3
 bbcode_enabled=true
 custom_minimum_size=Vector2(0, 180)
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
-theme_override_font_sizes/font_size=13
+theme_override_colors/default_color = Color(0.914, 0.918, 0.933, 1)
+theme_override_font_sizes/normal_font_size = 13

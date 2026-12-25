@@ -82,8 +82,8 @@ func maximize() -> void:
 		return
 	_state = "maximized"
 	_normal_rect = Rect2(global_position, size)
-	var viewport_size: Vector2i = get_viewport_rect().size
-	var taskbar_height: int = 44
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var taskbar_height: float = float(TASKBAR_HEIGHT)
 	global_position = Vector2(0, 0)
 	size = Vector2(viewport_size.x, viewport_size.y - taskbar_height)
 
@@ -95,13 +95,18 @@ func bring_to_front() -> void:
 func add_content(node: Node) -> void:
 	if content_area != null and node != null:
 		content_area.add_child(node)
+		if node is Control:
+			var ctrl: Control = node as Control
+			ctrl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func clamp_to_screen() -> void:
-	var viewport_size: Vector2i = get_viewport_rect().size
-	var taskbar_height: int = TASKBAR_HEIGHT
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var taskbar_height: float = float(TASKBAR_HEIGHT)
 	var pos: Vector2 = global_position
-	pos.x = clamp(pos.x, 0, max(0, viewport_size.x - size.x))
-	pos.y = clamp(pos.y, 0, max(0, viewport_size.y - size.y - taskbar_height))
+	pos.x = clamp(pos.x, 0.0, max(0.0, viewport_size.x - size.x))
+	pos.y = clamp(pos.y, 0.0, max(0.0, viewport_size.y - size.y - taskbar_height))
 	global_position = pos
 
 func _get_edge_at(local_pos: Vector2) -> String:
@@ -140,8 +145,10 @@ func _on_titlebar_gui_input(event: InputEvent) -> void:
 			focused.emit(app_id)
 			_dragging = true
 			_drag_offset = global_position - event.global_position
+			%Titlebar.mouse_default_cursor_shape = Control.CURSOR_MOVE
 		else:
 			_dragging = false
+			%Titlebar.mouse_default_cursor_shape = Control.CURSOR_ARROW
 
 func _on_resize_handle_gui_input(event: InputEvent, edge: String) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:

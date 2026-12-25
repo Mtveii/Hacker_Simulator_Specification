@@ -79,7 +79,12 @@ func open_window(app_id: String, content_scene_path: String, title: String, min_
 	window.app_id = app_id
 	window.title = title
 	window.min_size = min_size
+	var cascade: int = window_order.size() % 6
+	var default_size: Vector2 = Vector2(max(min_size.x, 760.0), max(min_size.y, 480.0))
+	window.position = Vector2(48.0 + cascade * 32.0, 48.0 + cascade * 28.0)
+	window.size = default_size
 	container.add_child(window)
+	window.clamp_to_screen()
 	if APP_ICONS.has(app_id):
 		window.set_title_icon(load(APP_ICONS[app_id]))
 	window.add_content(content_scene.instantiate())

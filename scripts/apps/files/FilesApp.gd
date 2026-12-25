@@ -13,6 +13,7 @@ var _folder_icon: Texture2D = load("res://assets/icons/folder.svg")
 var _file_icon: Texture2D = load("res://assets/icons/file.svg")
 
 func _ready() -> void:
+	tree.hide_root = true
 	tree.item_selected.connect(_on_tree_item_selected)
 	_build_virtual_fs()
 	_refresh_tree()
@@ -55,25 +56,36 @@ func _build_virtual_fs() -> void:
 
 func _refresh_tree() -> void:
 	tree.clear()
-	_populate_tree("/home/player/", virtual_fs.get("/home/player/", {}))
+	var root: TreeItem = tree.create_item()
+	root.set_text(0, "/home/player/")
+	_populate_tree(root, "/home/player/", virtual_fs.get("/home/player/", {}))
+	view_path.text = "/home/player/"
+	view_content.text = "[color=#8a91a1]Выберите файл для просмотра[/color]"
 
-func _populate_tree(parent_path: String, node: Dictionary) -> void:
+func _populate_tree(parent_item: TreeItem, parent_path: String, node: Dictionary) -> void:
 	if node.get("type", "") != "dir":
 		return
 	var children: Dictionary = node.get("children", {})
-	for name in children.keys():
+	var names: Array = children.keys()
+	names.sort()
+	for name in names:
 		var child: Dictionary = children.get(name, {})
-		var item_id: TreeItem = tree.create_item()
-		item_id.set_text(0, name)
-		item_id.set_metadata(0, parent_path + name)
+		var item: TreeItem = tree.create_item(parent_item)
+		item.set_text(0, name)
+		var full_path: String = parent_path + name
+		item.set_metadata(0, full_path)
 		if child.get("type", "") == "dir":
-			item_id.set_icon(0, _folder_icon)
-			_populate_tree(parent_path + name + "/", child)
+			item.set_icon(0, _folder_icon)
+			var next_path: String = full_path if full_path.ends_with("/") else full_path + "/"
+			_populate_tree(item, next_path, child)
 		else:
-			item_id.set_icon(0, _file_icon)
+			item.set_icon(0, _file_icon)
 
-func _on_tree_item_selected(item: Object = null, column: int = 0) -> void:
-	var path: String = item.get_metadata(column)
+func _on_tree_item_selected() -> void:
+	var item: TreeItem = tree.get_selected()
+	if item == null:
+		return
+	var path: String = str(item.get_metadata(0))
 	selected_path = path
 	view_path.text = path
 
@@ -86,7 +98,7 @@ func _on_tree_item_selected(item: Object = null, column: int = 0) -> void:
 		var content: String = node.get("content", "")
 		view_content.text = _escape_bbcode(content)
 	else:
-		view_content.text = "[color=8e9aaf]Папка[/color]"
+		view_content.text = "[color=#8a91a1]Папка[/color]"
 
 func _get_node_at_path(path: String) -> Dictionary:
 	var rel_path: String = path.trim_prefix("/home/player/")
@@ -97,7 +109,7 @@ func _get_node_at_path(path: String) -> Dictionary:
 			continue
 		var children: Dictionary = current.get("children", {})
 		var key: String = part
-		if children.has(part + "/"):
+		if not children.has(key) and children.has(part + "/"):
 			key = part + "/"
 		if not children.has(key):
 			return {}

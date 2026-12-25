@@ -133,7 +133,7 @@ func _on_input_text_entered(text: String) -> void:
 		input_highlight.text = ""
 		return
 
-	_print_output("%s%s" % [prompt_label.text.strip_edges(), text], OUTPUT_INPUT)
+	_print_output("%s %s" % [prompt_label.text.strip_edges(), text], OUTPUT_INPUT)
 	command_history.append(text)
 	history_index = command_history.size()
 
@@ -145,17 +145,12 @@ func _on_input_text_entered(text: String) -> void:
 		_clear_history()
 		input_line.grab_focus()
 		return
-	elif lower == "help":
-		_print_help()
-		input_line.grab_focus()
-		return
-	elif lower == "whoami":
-		_print_output("player\n", OUTPUT_MSG)
-		input_line.grab_focus()
-		return
-	elif lower == "pwd":
-		var cwd: String = str(mission_runtime.variables.get("cwd", "~")) if active_mission_id != "" else "~"
-		_print_output("%s\n" % [cwd], OUTPUT_MSG)
+	elif lower == "history":
+		var out: String = ""
+		for i in range(command_history.size()):
+			out += "%d  %s\n" % [i + 1, str(command_history[i])]
+		if out != "":
+			_print_output(out, OUTPUT_MSG)
 		input_line.grab_focus()
 		return
 
@@ -165,8 +160,18 @@ func _on_input_text_entered(text: String) -> void:
 			_handle_pseudo(pr)
 			input_line.grab_focus()
 			return
+		elif lower == "help":
+			_print_help()
+			input_line.grab_focus()
+			return
 
 	var result: Dictionary = evaluator.evaluate(text, tokenizer, matcher, mission_runtime, _case_sensitive)
+	if not result.get("accepted", false):
+		var pr_fallback: Dictionary = pseudo.handle(text)
+		if pr_fallback.get("handled", false):
+			_handle_pseudo(pr_fallback)
+			input_line.grab_focus()
+			return
 	_handle_eval_result(result)
 	_refresh_current_patterns()
 	_update_prompt()
@@ -288,12 +293,18 @@ func _clear_history() -> void:
 	_output_entries = 0
 
 func _print_help() -> void:
-	_print_output("Available commands: clear, help, whoami, pwd", OUTPUT_SYSTEM)
+	_print_output("Built-in: pwd, ls, cd, cat, whoami, id, date, uname, hostname, uptime, clear, help, history", OUTPUT_SYSTEM)
 
 func _scroll_to_bottom() -> void:
+	call_deferred("_do_scroll_to_bottom")
+
+func _do_scroll_to_bottom() -> void:
 	var scroll: ScrollContainer = %ScrollContainer
+	if scroll == null:
+		return
 	var bar: VScrollBar = scroll.get_v_scroll_bar()
-	scroll.scroll_vertical = bar.max_value - bar.page
+	if bar != null:
+		scroll.scroll_vertical = max(0, int(bar.max_value - bar.page))
 
 func _on_input_key(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:

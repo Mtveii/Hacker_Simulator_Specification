@@ -6,27 +6,27 @@
 [ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="4_close"]
 
 [node name="AppWindow" type="Control"]
-layout/anchors_preset=0
-custom_minimum_size=Vector2(400, 300)
-mouse_filter=0
-script=ExtResource("1")
+anchors_preset = 0
+custom_minimum_size = Vector2(400, 300)
+mouse_filter = 0
+script = ExtResource("1")
 
 [node name="WindowFrame" type="PanelContainer" parent="."]
-layout/anchors_preset=15
-anchor_right=1.0
-anchor_bottom=1.0
-grow_horizontal=2
-grow_vertical=2
-mouse_filter=2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="FrameBox" type="VBoxContainer" parent="WindowFrame"]
-layout/anchors_preset=15
-anchor_right=1.0
-anchor_bottom=1.0
-grow_horizontal=2
-grow_vertical=2
-mouse_filter=2
-theme_override_constants/separation=0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
 [node name="Titlebar" type="HBoxContainer" parent="WindowFrame/FrameBox"]
 unique_name_in_owner=true
@@ -53,93 +53,107 @@ size_flags_horizontal=3
 mouse_filter=2
 
 [node name="BtnMinimize" type="Button" parent="WindowFrame/FrameBox/Titlebar"]
-unique_name_in_owner=true
-custom_minimum_size=Vector2(32, 24)
-icon=ExtResource("2_min")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 24)
+mouse_default_cursor_shape = 2
+icon = ExtResource("2_min")
 
 [node name="BtnMaximize" type="Button" parent="WindowFrame/FrameBox/Titlebar"]
-unique_name_in_owner=true
-custom_minimum_size=Vector2(32, 24)
-icon=ExtResource("3_max")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 24)
+mouse_default_cursor_shape = 2
+icon = ExtResource("3_max")
 
 [node name="BtnClose" type="Button" parent="WindowFrame/FrameBox/Titlebar"]
-unique_name_in_owner=true
-custom_minimum_size=Vector2(32, 24)
-icon=ExtResource("4_close")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 24)
+mouse_default_cursor_shape = 2
+icon = ExtResource("4_close")
 
 [node name="ContentArea" type="Control" parent="WindowFrame/FrameBox"]
-unique_name_in_owner=true
-size_flags_vertical=3
-custom_minimum_size=Vector2(384, 240)
-mouse_filter=2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+custom_minimum_size = Vector2(384, 240)
+mouse_filter = 2
 
 [node name="ResizeTop" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=10
-anchor_right=1.0
-offset_bottom=6.0
-grow_horizontal=2
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 6.0
+grow_horizontal = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 9
 
 [node name="ResizeBottom" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=11
-anchor_top=1.0
-anchor_right=1.0
-anchor_bottom=1.0
-offset_top=-6.0
-grow_horizontal=2
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -6.0
+grow_horizontal = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 9
 
 [node name="ResizeLeft" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=9
-anchor_bottom=1.0
-offset_right=6.0
-grow_vertical=2
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 6.0
+grow_vertical = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 10
 
 [node name="ResizeRight" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=13
-anchor_left=1.0
-anchor_right=1.0
-anchor_bottom=1.0
-offset_left=-6.0
-grow_vertical=2
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+grow_vertical = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 10
 
 [node name="ResizeTopLeft" type="Control" parent="."]
-unique_name_in_owner=true
-custom_minimum_size=Vector2(6, 6)
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 0
+offset_right = 10.0
+offset_bottom = 10.0
+mouse_filter = 0
+mouse_default_cursor_shape = 12
 
 [node name="ResizeTopRight" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=1
-anchor_left=1.0
-anchor_right=1.0
-offset_left=-6.0
-custom_minimum_size=Vector2(6, 6)
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -10.0
+offset_bottom = 10.0
+mouse_filter = 0
+mouse_default_cursor_shape = 11
 
 [node name="ResizeBottomLeft" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=2
-anchor_top=1.0
-anchor_bottom=1.0
-offset_top=-6.0
-custom_minimum_size=Vector2(6, 6)
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -10.0
+offset_right = 10.0
+mouse_filter = 0
+mouse_default_cursor_shape = 11
 
 [node name="ResizeBottomRight" type="Control" parent="."]
-unique_name_in_owner=true
-layout/anchors_preset=3
-anchor_left=1.0
-anchor_top=1.0
-anchor_right=1.0
-anchor_bottom=1.0
-offset_left=-6.0
-offset_top=-6.0
-custom_minimum_size=Vector2(6, 6)
-mouse_filter=0
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -10.0
+offset_top = -10.0
+mouse_filter = 0
+mouse_default_cursor_shape = 12

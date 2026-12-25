@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="6_settings"]
 
 [node name="Desktop" type="Control"]
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -16,7 +16,7 @@ grow_vertical=2
 script=ExtResource("1")
 
 [node name="Background" type="TextureRect" parent="."]
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -27,7 +27,7 @@ mouse_filter=2
 
 [node name="WindowsContainer" type="Control" parent="."]
 unique_name_in_owner=true
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
@@ -62,7 +62,7 @@ custom_minimum_size=Vector2(100, 32)
 [connection signal="pressed" from="AppLauncher/LauncherBox/BtnClose" to="AppLauncher" method="_on_btn_close_pressed"]
 
 [node name="Taskbar" type="PanelContainer" parent="."]
-layout/anchors_preset=12
+anchors_preset = 12
 anchor_top=1.0
 anchor_right=1.0
 anchor_bottom=1.0
@@ -72,7 +72,7 @@ custom_minimum_size=Vector2(0, 44)
 
 [node name="TaskbarRow" type="HBoxContainer" parent="Taskbar"]
 unique_name_in_owner=true
-layout/anchors_preset=15
+anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
 grow_horizontal=2
