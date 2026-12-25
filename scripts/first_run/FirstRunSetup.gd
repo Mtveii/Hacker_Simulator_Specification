@@ -18,7 +18,7 @@ func _on_btn_windows_pressed() -> void:
 func _on_btn_macos_pressed() -> void:
 	_save_and_continue("macos")
 
-func _save_and_continue(profile: String) -> void:
+func apply_profile(profile: String) -> void:
 	var data: Dictionary = {
 		"save_version": 1,
 		"terminal_profile": profile,
@@ -28,5 +28,9 @@ func _save_and_continue(profile: String) -> void:
 		"active_step_index": 0,
 		"settings": {}
 	}
+	save_service.save_service_apply(data)
 	save_service.save(data)
+
+func _save_and_continue(profile: String) -> void:
+	apply_profile(profile)
 	get_tree().change_scene_to_file("res://scenes/desktop/Desktop.tscn")

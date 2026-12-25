@@ -50,9 +50,9 @@ theme_override_font_sizes/font_size=14
 
 [node name="VolumeSlider" type="HSlider" parent="VBox/VolumeBox"]
 unique_name_in_owner=true
-min=0
-max=100
-value=50
+min_value=0.0
+max_value=100.0
+value=50.0
 custom_minimum_size=Vector2(220, 24)
 
 [node name="UiScaleBox" type="VBoxContainer" parent="VBox"]
@@ -65,8 +65,8 @@ theme_override_font_sizes/font_size=14
 
 [node name="UiScaleSlider" type="HSlider" parent="VBox/UiScaleBox"]
 unique_name_in_owner=true
-min=80
-max=150
-value=100
-step=10
+min_value=80.0
+max_value=150.0
+value=100.0
+step=10.0
 custom_minimum_size=Vector2(220, 24)

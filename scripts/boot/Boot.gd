@@ -56,6 +56,9 @@ func _restore_active_mission() -> void:
 		save_service.active_step_index = 0
 		return
 
+	var saved_index: int = save_service.active_step_index
+	var saved_variables: Dictionary = save_service.mission_variables.duplicate()
+	var saved_steps: Array = save_service.mission_completed_steps.duplicate()
 	var profile_id: String = save_service.terminal_profile
 	var profiles: Dictionary = mission.get("profiles", {})
 	if not profiles.has(profile_id):
@@ -73,17 +76,16 @@ func _restore_active_mission() -> void:
 	# Восстанавливаем прогресс: переходим к active_step_index (с начала этого шага)
 	var profile_data: Dictionary = profiles[profile_id]
 	var steps: Array = profile_data.get("steps", [])
-	if save_service.active_step_index < 0 or save_service.active_step_index >= steps.size():
-		push_warning("Boot: active_step_index %d out of range, resetting to 0" % [save_service.active_step_index])
-		save_service.active_step_index = 0
+	if saved_index < 0 or saved_index >= steps.size():
+		push_warning("Boot: active_step_index %d out of range, resetting to 0" % [saved_index])
+		saved_index = 0
 
-	mission_runtime.current_step_index = save_service.active_step_index
-	mission_runtime.completed_step_ids = save_service.mission_completed_steps.duplicate()
-	mission_runtime.variables = save_service.mission_variables.duplicate()
+	mission_runtime.current_step_index = saved_index
+	mission_runtime.completed_step_ids = saved_steps.duplicate()
+	mission_runtime.variables = saved_variables.duplicate()
 
-	# Определяем, завершена ли миссия
 	var total_steps: int = steps.size()
-	mission_runtime.is_completed = save_service.active_step_index >= total_steps
+	mission_runtime.is_completed = saved_index >= total_steps
 
 func _change_scene(path: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(path)

@@ -82,6 +82,8 @@ func start_mission(mission_id: String) -> void:
 
 func _profile_prompt() -> String:
 	var profile: ShellProfile = ShellProfile.get_profile(_profile_id)
+	if active_mission_id == "" or mission_runtime.mission_id != active_mission_id or mission_runtime.is_completed:
+		return profile.prompt_local
 	if bool(mission_runtime.variables.get("session_remote", false)):
 		return str(mission_runtime.variables.get("prompt_remote", profile.prompt_remote))
 	var mission: Dictionary = mission_repository.get_mission(active_mission_id)
@@ -104,7 +106,7 @@ func _refresh_current_patterns() -> void:
 func case_sensitive_from_profile() -> void:
 	_case_sensitive = ShellProfile.get_profile(_profile_id).case_sensitive
 
-func _on_input_text_changed() -> void:
+func _on_input_text_changed(_text: String = "") -> void:
 	var text: String = input_line.text
 	var ranges: Array = matcher.highlight_ranges(text, current_patterns, _case_sensitive)
 	input_highlight.text = _build_highlight_bbcode(text, ranges)
@@ -136,7 +138,8 @@ func _on_input_text_entered(text: String) -> void:
 		input_line.grab_focus()
 		return
 	elif lower == "pwd":
-		_print_output("%s\n" % [str(mission_runtime.variables.get("cwd", "~"))], OUTPUT_MSG)
+		var cwd: String = str(mission_runtime.variables.get("cwd", "~")) if active_mission_id != "" else "~"
+		_print_output("%s\n" % [cwd], OUTPUT_MSG)
 		input_line.grab_focus()
 		return
 
@@ -262,13 +265,13 @@ func _on_input_key(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_UP:
 			_history_navigate(-1)
-			event.accepted = true
+			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_DOWN:
 			_history_navigate(1)
-			event.accepted = true
- 		elif event.keycode == KEY_L and event.control:
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_L and event.ctrl_pressed:
 			_clear_history()
-			event.accepted = true
+			get_viewport().set_input_as_handled()
 
 func _history_navigate(direction: int) -> void:
 	if command_history.is_empty():
@@ -279,3 +282,4 @@ func _history_navigate(direction: int) -> void:
 	else:
 		input_line.text = str(command_history[history_index])
 	input_line.caret_column = input_line.text.length()
+	_on_input_text_changed()

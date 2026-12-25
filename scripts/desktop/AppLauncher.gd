@@ -46,7 +46,9 @@ func _open_app(app_id: String, scene_path: String) -> void:
 func toggle() -> void:
 	visible = not visible
 	if visible:
-		grab_focus()
+		var first_btn: Button = %Menu.get_child(0)
+		if first_btn != null:
+			first_btn.grab_focus()
 
 func _on_btn_close_pressed() -> void:
 	hide()

@@ -55,7 +55,7 @@ func _build_virtual_fs() -> void:
 
 func _refresh_tree() -> void:
 	tree.clear()
-	_populate_tree("/", virtual_fs.get("/home/player/", {}))
+	_populate_tree("/home/player/", virtual_fs.get("/home/player/", {}))
 
 func _populate_tree(parent_path: String, node: Dictionary) -> void:
 	if node.get("type", "") != "dir":
@@ -72,7 +72,7 @@ func _populate_tree(parent_path: String, node: Dictionary) -> void:
 		else:
 			item_id.set_icon(0, _file_icon)
 
-func _on_tree_item_selected(item: TreeItem, column: int) -> void:
+func _on_tree_item_selected(item: Object = null, column: int = 0) -> void:
 	var path: String = item.get_metadata(column)
 	selected_path = path
 	view_path.text = path
@@ -89,7 +89,8 @@ func _on_tree_item_selected(item: TreeItem, column: int) -> void:
 		view_content.text = "[color=8e9aaf]Папка[/color]"
 
 func _get_node_at_path(path: String) -> Dictionary:
-	var parts: Array = path.split("/")
+	var rel_path: String = path.trim_prefix("/home/player/")
+	var parts: Array = rel_path.split("/")
 	var current: Dictionary = virtual_fs.get("/home/player/", {})
 	for part in parts:
 		if part == "":
