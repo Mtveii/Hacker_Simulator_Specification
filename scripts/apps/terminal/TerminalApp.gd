@@ -24,6 +24,8 @@ var evaluator: CommandEvaluator
 var mission_repository: MissionRepository
 var mission_runtime: MissionRuntime
 var window_manager: DesktopWindowManager
+var pseudo: TerminalPseudoCommand
+var pseudo_commands: Array = ["pwd", "ls", "cd", "cat", "whoami", "id", "date", "uname", "hostname", "uptime", "clear", "help", "history"]
 
 var _profile_id: String = "linux"
 var current_patterns: Array = []
@@ -40,6 +42,7 @@ func _ready() -> void:
 	tokenizer = CommandTokenizer.new()
 	matcher = CommandMatcher.new()
 	evaluator = CommandEvaluator.new()
+	pseudo = TerminalPseudoCommand.new()
 
 	mission_repository = get_node("/root/MissionRepository")
 	mission_runtime = get_node("/root/MissionRuntime")
@@ -108,7 +111,20 @@ func case_sensitive_from_profile() -> void:
 
 func _on_input_text_changed(_text: String = "") -> void:
 	var text: String = input_line.text
-	var ranges: Array = matcher.highlight_ranges(text, current_patterns, _case_sensitive)
+	var ranges: Array = []
+	if mission_runtime.mission_id == "":
+		var sp: int = text.find(" ")
+		var first: String = ""
+		if sp >= 0:
+			first = text.substr(0, sp)
+		else:
+			first = text
+		if first in pseudo_commands:
+			var idx: int = text.find(first)
+			if idx >= 0:
+				ranges.append({"start": idx, "end": idx + first.length()})
+	else:
+		ranges = matcher.highlight_ranges(text, current_patterns, _case_sensitive)
 	input_highlight.text = _build_highlight_bbcode(text, ranges)
 
 func _on_input_text_entered(text: String) -> void:
@@ -143,6 +159,13 @@ func _on_input_text_entered(text: String) -> void:
 		input_line.grab_focus()
 		return
 
+	if mission_runtime.mission_id == "":
+		var pr: Dictionary = pseudo.handle(text)
+		if pr.get("handled", false):
+			_handle_pseudo(pr)
+			input_line.grab_focus()
+			return
+
 	var result: Dictionary = evaluator.evaluate(text, tokenizer, matcher, mission_runtime, _case_sensitive)
 	_handle_eval_result(result)
 	_refresh_current_patterns()
@@ -160,6 +183,17 @@ func _handle_eval_result(result: Dictionary) -> void:
 		window_manager.play_sfx("command_error")
 	if result.get("mission_completed", false):
 		window_manager.play_sfx("mission_complete")
+	_scroll_to_bottom()
+
+func _handle_pseudo(result: Dictionary) -> void:
+	var stdout: String = result.get("stdout", "")
+	if stdout == "__CLEAR__\n":
+		_clear_history()
+	elif stdout != "":
+		_print_output(stdout, OUTPUT_MSG)
+	var stderr: String = result.get("stderr", "")
+	if stderr != "":
+		_print_output(stderr, OUTPUT_ERROR)
 	_scroll_to_bottom()
 
 func _on_mission_step_changed(step_id: String, step_index: int) -> void:
