@@ -1,0 +1,24 @@
+# Godot project
+.import/
+*.translation.*
+*.godot/
+
+# Builds
+export/
+build/
+
+# Logs
+*.log
+godot.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+
+*.md

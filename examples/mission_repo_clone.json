@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "id": "repo_clone_basics",
+  "order": 1,
+  "title": "Подготовить рабочую копию проекта",
+  "category": "Git",
+  "difficulty": 1,
+  "brief": "Клиент передал ссылку на учебный репозиторий. Получи рабочую копию и проверь её состояние.",
+  "client": {
+    "name": "Northstar Studio",
+    "contact": "ops@northstar.local"
+  },
+  "reward": {
+    "amount": 120,
+    "currency": "CR",
+    "rating": "5.0"
+  },
+  "context": {
+    "local_user": "player",
+    "local_host": "workstation",
+    "initial_cwd": "~",
+    "variables": {
+      "repo_url": "https://git.local/northstar/demo-app.git"
+    }
+  },
+  "materials": {
+    "mail_ids": [
+      "mail_repo_001"
+    ],
+    "browser_pages": [
+      "git_repo_demo_app"
+    ]
+  },
+  "profiles": {
+    "linux": {
+      "prompt_local": "player@workstation:~$",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~",
+      "steps": [
+        {
+          "id": "clone_repository",
+          "goal": "Склонируй репозиторий клиента.",
+          "hint_l1": "git clone https://git.local/northstar/demo-app.git",
+          "hint_l2": "Используй Git и данные из заказа, чтобы выполнить текущую операцию.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "git",
+                "clone",
+                "https://git.local/northstar/demo-app.git"
+              ],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "Cloning into 'demo-app'...\nremote: Enumerating objects: 18, done.\nReceiving objects: 100% (18/18), done.\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "fatal: repository not found or invalid clone command\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_cloned": true
+          },
+          "next_step": "enter_project_directory"
+        },
+        {
+          "id": "enter_project_directory",
+          "goal": "Перейди в каталог проекта.",
+          "hint_l1": "cd demo-app",
+          "hint_l2": "Перейди в каталог, который создала команда клонирования.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "cd",
+                "demo-app"
+              ],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "bash: cd: demo-app: No such file or directory\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "cwd": "~/demo-app"
+          },
+          "next_step": "check_status"
+        },
+        {
+          "id": "check_status",
+          "goal": "Проверь состояние рабочей копии.",
+          "hint_l1": "git status",
+          "hint_l2": "Используй Git и данные из заказа, чтобы выполнить текущую операцию.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "git",
+                "status"
+              ],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_checked": true
+          },
+          "next_step": null
+        }
+      ]
+    },
+    "windows": {
+      "prompt_local": "PS C:\\Users\\player>",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~",
+      "steps": [
+        {
+          "id": "clone_repository",
+          "goal": "Склонируй репозиторий клиента.",
+          "hint_l1": "git clone https://git.local/northstar/demo-app.git",
+          "hint_l2": "Используй Git и данные из заказа, чтобы выполнить текущую операцию.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "git",
+                "clone",
+                "https://git.local/northstar/demo-app.git"
+              ],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "Cloning into 'demo-app'...\nremote: Enumerating objects: 18, done.\nReceiving objects: 100% (18/18), done.\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "fatal: repository not found or invalid clone command\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_cloned": true
+          },
+          "next_step": "enter_project_directory"
+        },
+        {
+          "id": "enter_project_directory",
+          "goal": "Перейди в каталог проекта.",
+          "hint_l1": "cd demo-app",
+          "hint_l2": "Перейди в каталог, который создала команда клонирования.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "cd",
+                "demo-app"
+              ],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "bash: cd: demo-app: No such file or directory\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "cwd": "~/demo-app"
+          },
+          "next_step": "check_status"
+        },
+        {
+          "id": "check_status",
+          "goal": "Проверь состояние рабочей копии.",
+          "hint_l1": "git status",
+          "hint_l2": "Используй Git и данные из заказа, чтобы выполнить текущую операцию.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "git",
+                "status"
+              ],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_checked": true
+          },
+          "next_step": null
+        }
+      ]
+    },
+    "macos": {
+      "prompt_local": "player@MacBook ~ %",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~",
+      "steps": [
+        {
+          "id": "clone_repository",
+          "goal": "Склонируй репозиторий клиента.",
+          "hint_l1": "git clone https://git.local/northstar/demo-app.git",
+          "hint_l2": "Используй Git и данные из заказа, чтобы выполнить текущую операцию.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "git",
+                "clone",
+                "https://git.local/northstar/demo-app.git"
+              ],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "Cloning into 'demo-app'...\nremote: Enumerating objects: 18, done.\nReceiving objects: 100% (18/18), done.\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "fatal: repository not found or invalid clone command\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_cloned": true
+          },
+          "next_step": "enter_project_directory"
+        },
+        {
+          "id": "enter_project_directory",
+          "goal": "Перейди в каталог проекта.",
+          "hint_l1": "cd demo-app",
+          "hint_l2": "Перейди в каталог, который создала команда клонирования.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "cd",
+                "demo-app"
+              ],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "bash: cd: demo-app: No such file or directory\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "cwd": "~/demo-app"
+          },
+          "next_step": "check_status"
+        },
+        {
+          "id": "check_status",
+          "goal": "Проверь состояние рабочей копии.",
+          "hint_l1": "git status",
+          "hint_l2": "Используй Git и данные из заказа, чтобы выполнить текущую операцию.",
+          "accepted_patterns": [
+            {
+              "tokens": [
+                "git",
+                "status"
+              ],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_checked": true
+          },
+          "next_step": null
+        }
+      ]
+    }
+  },
+  "completion": {
+    "required_state": [
+      "repository_cloned",
+      "repository_checked"
+    ],
+    "message": "Рабочая копия проекта подготовлена."
+  }
+}

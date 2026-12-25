@@ -1,0 +1,206 @@
+[gd_resource type="Theme" load_steps=2 format=3 uid="theme_main"]
+
+# --- Цветовые токены (нейтральная реалистичная ОС, оранжевый — только подсветка терминала) ---
+
+[sub_resource type="Color" id=1]
+r=0.118 g=0.133 b=0.165 a=1.000
+# color_desktop_bg
+
+[sub_resource type="Color" id=2]
+r=0.165 g=0.184 b=0.220 a=1.000
+# color_surface
+
+[sub_resource type="Color" id=3]
+r=0.200 g=0.227 b=0.267 a=1.000
+# color_surface_light
+
+[sub_resource type="Color" id=4]
+r=0.239 g=0.271 b=0.314 a=1.000
+# color_border
+
+[sub_resource type="Color" id=5]
+r=0.914 g=0.918 b=0.933 a=1.000
+# color_text
+
+[sub_resource type="Color" id=6]
+r=0.541 g=0.569 b=0.612 a=1.000
+# color_text_muted
+
+[sub_resource type="Color" id=7]
+r=0.314 g=0.353 b=0.392 a=1.000
+# color_text_disabled
+
+[sub_resource type="Color" id=8]
+r=0.961 g=0.620 b=0.043 a=1.000
+# color_accent_orange (подсветка совпадающих токенов терминала)
+
+[sub_resource type="Color" id=9]
+r=0.800 g=0.482 b=0.031 a=1.000
+# color_accent_orange_dim
+
+[sub_resource type="Color" id=10]
+r=0.863 g=0.149 b=0.149 a=1.000
+# color_stderr
+
+[sub_resource type="Color" id=11]
+r=0.161 g=0.678 b=0.510 a=1.000
+# color_stdout_dim
+
+[sub_resource type="Color" id=12]
+r=0.157 g=0.176 b=0.208 a=1.000
+# color_terminal_bg
+
+# --- Непрерывные токены (размеры/отступы/типографика) ---
+
+[sub_resource type="Constant" id=13]
+constant=4
+# spacing_xs
+
+[sub_resource type="Constant" id=14]
+constant=8
+# spacing_s
+
+[sub_resource type="Constant" id=15]
+constant=16
+# spacing_m
+
+[sub_resource type="Constant" id=16]
+constant=24
+# spacing_l
+
+[sub_resource type="Constant" id=17]
+constant=32
+# spacing_xl
+
+[sub_resource type="Constant" id=18]
+constant=32
+# window_title_height
+
+[sub_resource type="Constant" id=19]
+constant=1
+# window_border_width
+
+[sub_resource type="Constant" id=20]
+constant=6
+# window_corner_radius
+
+[sub_resource type="Constant" id=21]
+constant=44
+# taskbar_height
+
+[sub_resource type="Constant" id=22]
+constant=400
+# window_min_width
+
+[sub_resource type="Constant" id=23]
+constant=300
+# window_min_height
+
+[sub_resource type="Constant" id=24]
+constant=12
+# font_size_small
+
+[sub_resource type="Constant" id=25]
+constant=14
+# font_size_base
+
+[sub_resource type="Constant" id=26]
+constant=16
+# font_size_large
+
+[sub_resource type="Constant" id=27]
+constant=20
+# font_size_title
+
+# --- Шрифты (добавить файлы .ttf в assets/fonts/ и обновить пути) ---
+
+[sub_resource type="DynamicFont" id=28]
+font_data=ExtResource(1)
+size=14
+
+[sub_resource type="DynamicFont" id=29]
+font_data=ExtResource(1)
+size=16
+
+[sub_resource type="DynamicFont" id=30]
+font_data=ExtResource(1)
+size=20
+
+[sub_resource type="DynamicFont" id=31]
+font_data=ExtResource(1)
+size=12
+
+# --- StyleBox для рамок окон и кнопок ---
+
+[sub_resource type="StyleBoxFlat" id=32]
+bg_color=Color(0.165, 0.184, 0.220, 1)
+border_color=Color(0.239, 0.271, 0.314, 1)
+border_width=1
+border_width_bottom=1
+border_width_right=1
+border_width_left=1
+border_width_top=1
+corner_radius_top_left=6
+corner_radius_top_right=6
+corner_radius_bottom_left=6
+corner_radius_bottom_right=6
+shadow_size=4
+shadow_color=Color(0, 0, 0, 0.25)
+# style_window
+
+[sub_resource type="StyleBoxFlat" id=33]
+bg_color=Color(0.200, 0.227, 0.267, 1)
+corner_radius_top_left=0
+corner_radius_top_right=0
+corner_radius_bottom_left=0
+corner_radius_bottom_right=0
+# style_window_content
+
+[sub_resource type="StyleBoxFlat" id=34]
+bg_color=Color(0.200, 0.227, 0.267, 1)
+corner_radius_top_left=4
+corner_radius_top_right=4
+corner_radius_bottom_left=4
+corner_radius_bottom_right=4
+# style_button
+
+[ext_resource path="res://assets/fonts/ui.ttf" type="FontFile" id=1]
+
+[resource]
+theme/font/base/Theme=SubResource(28)
+theme/font/small/Theme=SubResource(31)
+theme/font/large/Theme=SubResource(29)
+theme/font/title/Theme=SubResource(30)
+
+theme/color/desktop_bg/Theme=SubResource(1)
+theme/color/surface/Theme=SubResource(2)
+theme/color/surface_light/Theme=SubResource(3)
+theme/color/border/Theme=SubResource(4)
+theme/color/text/Theme=SubResource(5)
+theme/color/text_muted/Theme=SubResource(6)
+theme/color/text_disabled/Theme=SubResource(7)
+theme/color/accent_orange/Theme=SubResource(8)
+theme/color/accent_orange_dim/Theme=SubResource(9)
+theme/color/stderr/Theme=SubResource(10)
+theme/color/stdout_dim/Theme=SubResource(11)
+theme/color/terminal_bg/Theme=SubResource(12)
+
+theme/constant/spacing_xs/Theme=SubResource(13)
+theme/constant/spacing_s/Theme=SubResource(14)
+theme/constant/spacing_m/Theme=SubResource(15)
+theme/constant/spacing_l/Theme=SubResource(16)
+theme/constant/spacing_xl/Theme=SubResource(17)
+theme/constant/window_title_height/Theme=SubResource(18)
+theme/constant/window_border_width/Theme=SubResource(19)
+theme/constant/window_corner_radius/Theme=SubResource(20)
+theme/constant/taskbar_height/Theme=SubResource(21)
+theme/constant/window_min_width/Theme=SubResource(22)
+theme/constant/window_min_height/Theme=SubResource(23)
+theme/constant/font_size_small/Theme=SubResource(24)
+theme/constant/font_size_base/Theme=SubResource(25)
+theme/constant/font_size_large/Theme=SubResource(26)
+theme/constant/font_size_title/Theme=SubResource(27)
+
+theme/stylebox/window/Theme=SubResource(32)
+theme/stylebox/window_content/Theme=SubResource(33)
+theme/stylebox/button/Theme=SubResource(34)

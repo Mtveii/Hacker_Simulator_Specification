@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "id": "repo_rollback",
+  "order": 2,
+  "title": "Откатить неудачный билд",
+  "category": "Git",
+  "difficulty": 2,
+  "brief": "После последнего деплоя приложение перестало работать. Нужно найти стабильный коммит и откатить репозиторий в рабочее состояние.",
+  "client": {
+    "name": "Northstar Studio",
+    "contact": "ops@northstar.local"
+  },
+  "reward": {
+    "amount": 250,
+    "currency": "CR",
+    "rating": "4.8"
+  },
+  "context": {
+    "local_user": "player",
+    "local_host": "workstation",
+    "initial_cwd": "~/demo-app",
+    "variables": {
+      "stable_commit": "a1b2c3d",
+      "broken_commit": "d4e5f6a"
+    }
+  },
+  "materials": {
+    "mail_ids": [
+      "mail_rollback_001"
+    ],
+    "browser_pages": [
+      "git_repo_demo_app"
+    ]
+  },
+  "profiles": {
+    "linux": {
+      "prompt_local": "player@workstation:~/demo-app$",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~/demo-app",
+      "steps": [
+        {
+          "id": "view_history",
+          "goal": "Посмотрите историю коммитов и найдите стабильный.",
+          "hint_l1": "git log --oneline -5",
+          "hint_l2": "Используйте git log, чтобы увидеть список коммитов и найти стабильный хеш.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "log", {"one_of": ["--oneline", "--pretty=oneline"]}, {"one_of": ["-5", "-n", "5"]}],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "a1b2c3d Fix critical security patch\n7f8e9d2 Add new feature (broken)\nd4e5f6a Refactor login module\nc3b2a19 Initial commit\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: unknown option or invalid command\n",
+            "exit_code": 1
+          },
+          "state_changes": {},
+          "next_step": "rollback_commit"
+        },
+        {
+          "id": "rollback_commit",
+          "goal": "Откатите репозиторий к стабильному коммиту.",
+          "hint_l1": "git reset --hard a1b2c3d",
+          "hint_l2": "Используйте git reset --hard с хешем стабильного коммита из истории.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "reset", "--hard", {"state_value": "stable_commit"}],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "HEAD is now at a1b2c3d Fix critical security patch\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [
+            {
+              "match_tokens": ["git", "reset", "--hard", "d4e5f6a"],
+              "stdout": "",
+              "stderr": "fatal: cannot hard reset to broken commit d4e5f6a\n",
+              "exit_code": 1
+            }
+          ],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "fatal: failed to resolve commit\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_rolled_back": true,
+            "current_commit": {"state_value": "stable_commit"}
+          },
+          "next_step": "verify_status"
+        },
+        {
+          "id": "verify_status",
+          "goal": "Проверьте состояние рабочей копии после отката.",
+          "hint_l1": "git status",
+          "hint_l2": "Используйте git status, чтобы убедиться, что рабочая копия чистая.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "status"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "HEAD detached at a1b2c3d\nnothing to commit, working tree clean\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_verified": true
+          },
+          "next_step": null
+        }
+      ]
+    },
+    "windows": {
+      "prompt_local": "PS C:\\Users\\player\\demo-app>",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~/demo-app",
+      "steps": [
+        {
+          "id": "view_history",
+          "goal": "Посмотрите историю коммитов и найдите стабильный.",
+          "hint_l1": "git log --oneline -5",
+          "hint_l2": "Используйте git log, чтобы увидеть список коммитов и найти стабильный хеш.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "log", {"one_of": ["--oneline", "--pretty=oneline"]}, {"one_of": ["-5", "-n", "5"]}],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "a1b2c3d Fix critical security patch\n7f8e9d2 Add new feature (broken)\nd4e5f6a Refactor login module\nc3b2a19 Initial commit\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git : unknown option or invalid command\n",
+            "exit_code": 1
+          },
+          "state_changes": {},
+          "next_step": "rollback_commit"
+        },
+        {
+          "id": "rollback_commit",
+          "goal": "Откатите репозиторий к стабильному коммиту.",
+          "hint_l1": "git reset --hard a1b2c3d",
+          "hint_l2": "Используйте git reset --hard с хешем стабильного коммита из истории.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "reset", "--hard", {"state_value": "stable_commit"}],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "HEAD is now at a1b2c3d Fix critical security patch\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "fatal: failed to resolve commit\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_rolled_back": true,
+            "current_commit": {"state_value": "stable_commit"}
+          },
+          "next_step": "verify_status"
+        },
+        {
+          "id": "verify_status",
+          "goal": "Проверьте состояние рабочей копии после отката.",
+          "hint_l1": "git status",
+          "hint_l2": "Используйте git status, чтобы убедиться, что рабочая копия чистая.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "status"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "HEAD detached at a1b2c3d\nnothing to commit, working tree clean\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git : command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_verified": true
+          },
+          "next_step": null
+        }
+      ]
+    },
+    "macos": {
+      "prompt_local": "player@MacBook ~/demo-app %",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~/demo-app",
+      "steps": [
+        {
+          "id": "view_history",
+          "goal": "Посмотрите историю коммитов и найдите стабильный.",
+          "hint_l1": "git log --oneline -5",
+          "hint_l2": "Используйте git log, чтобы увидеть список коммитов и найти стабильный хеш.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "log", {"one_of": ["--oneline", "--pretty=oneline"]}, {"one_of": ["-5", "-n", "5"]}],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "a1b2c3d Fix critical security patch\n7f8e9d2 Add new feature (broken)\nd4e5f6a Refactor login module\nc3b2a19 Initial commit\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: unknown option or invalid command\n",
+            "exit_code": 1
+          },
+          "state_changes": {},
+          "next_step": "rollback_commit"
+        },
+        {
+          "id": "rollback_commit",
+          "goal": "Откатите репозиторий к стабильному коммиту.",
+          "hint_l1": "git reset --hard a1b2c3d",
+          "hint_l2": "Используйте git reset --hard с хешем стабильного коммита из истории.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "reset", "--hard", {"state_value": "stable_commit"}],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "HEAD is now at a1b2c3d Fix critical security patch\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "fatal: failed to resolve commit\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_rolled_back": true,
+            "current_commit": {"state_value": "stable_commit"}
+          },
+          "next_step": "verify_status"
+        },
+        {
+          "id": "verify_status",
+          "goal": "Проверьте состояние рабочей копии после отката.",
+          "hint_l1": "git status",
+          "hint_l2": "Используйте git status, чтобы убедиться, что рабочая копия чистая.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "status"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "HEAD detached at a1b2c3d\nnothing to commit, working tree clean\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "repository_verified": true
+          },
+          "next_step": null
+        }
+      ]
+    }
+  },
+  "completion": {
+    "required_state": [
+      "repository_rolled_back",
+      "repository_verified"
+    ],
+    "message": "Репозиторий откатан к стабильной версии."
+  }
+}

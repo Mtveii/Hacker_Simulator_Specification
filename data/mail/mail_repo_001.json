@@ -1,0 +1,12 @@
+{
+  "id": "mail_repo_001",
+  "subject": "Учебный репозиторий demo-app",
+  "from": "ops@northstar.local",
+  "to": "player@workstation.local",
+  "date": "2024-01-15",
+  "read": false,
+  "body": "Здравствуйте,\n\nПожалуйста, склонируйте учебный репозиторий demo-app и проверьте его состояние. Ссылка на репозиторий указана в карточке заказа.\n\nПосле клонирования перейдите в каталог проекта и выполните проверку состояния.\n\nС уважением,\nNorthstar Studio",
+  "links": [
+    {"label": "Репозиторий demo-app", "url": "local://git_repo_demo_app"}
+  ]
+}

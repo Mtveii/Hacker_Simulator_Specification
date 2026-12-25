@@ -1,0 +1,53 @@
+[gd_scene load_steps=4 format=3 uid="desktop_scene"]
+
+[ext_resource path="res://scripts/desktop/Desktop.gd" type="Script" id=1]
+[ext_resource path="res://scripts/desktop/DesktopWindowManager.gd" type="Script" id=2]
+[ext_resource path="res://scripts/desktop/AppLauncher.gd" type="Script" id=3]
+[ext_resource path="res://themes/theme.tres" type="Theme" id=4]
+
+[node name="Desktop" type="Control" script=ExtResource(1)]
+anchor_preset=15
+layout/anchors_preset=15
+theme=ExtResource(4)
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_preset=15
+layout/anchors_preset=15
+color=Color(0.118, 0.133, 0.165, 1)
+
+[node name="WindowsContainer" type="Control" parent="."]
+anchor_preset=15
+layout/anchors_preset=15
+
+[node name="AppLauncher" type="AppLauncher" parent="."]
+script=ExtResource(3)
+position=Vector2(0, 0)
+size=Vector2(220, 300)
+
+[node name="Taskbar" type="PanelContainer" parent="."]
+anchor_preset=12
+layout/anchors_preset=12
+size=Vector2(0, 44)
+custom_minimum_size=Vector2(0, 44)
+
+[node name="TaskbarRow" type="HBoxContainer" parent="Taskbar"]
+anchor_preset=15
+layout/anchors_preset=15
+custom_constants/separation=8
+
+[node name="BtnAppLauncher" type="Button" parent="TaskbarRow"]
+text="Пуск"
+custom_minimum_size=Vector2(90, 0)
+
+[node name="Spacer" type="Control" parent="TaskbarRow"]
+custom_constants/min_size=Vector2(1, 0)
+horizontal_size_flags=3
+
+[node name="ClockLabel" type="Label" parent="TaskbarRow"]
+text="12:00"
+theme_overrides/custom_colors/font_color=Color(0.541, 0.569, 0.612, 1)
+theme_overrides/font_sizes/size=13
+
+[node name="BtnSettings" type="Button" parent="TaskbarRow"]
+text="Настройки"
+custom_minimum_size=Vector2(90, 0)

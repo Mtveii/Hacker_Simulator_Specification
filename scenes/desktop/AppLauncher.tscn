@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3 uid="applauncher_scene"]
+
+[ext_resource path="res://scripts/desktop/AppLauncher.gd" type="Script" id=1]
+[ext_resource path="res://themes/theme.tres" type="Theme" id=2]
+
+[node name="AppLauncher" type="PanelContainer" script=ExtResource(1)]
+anchor_preset=0
+layout/anchors_preset=0
+position=Vector2(0, 0)
+size=Vector2(220, 300)
+visible=false
+theme=ExtResource(2)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchor_preset=15
+layout/anchors_preset=15
+custom_constants/separation=8
+
+[node name="Header" type="Label" parent="VBoxContainer"]
+text="Меню приложений"
+theme_overrides/custom_colors/font_color=Color(0.914, 0.918, 0.933, 1)
+theme_overrides/font_sizes/size=16
+
+[node name="Menu" type="VBoxContainer" parent="VBoxContainer"]
+custom_constants/separation=4
+
+[node name="BtnClose" type="Button" parent="VBoxContainer"]
+text="Закрыть"
+custom_constants/min_size=Vector2(100, 32)
+
+[node connection signal="pressed" from="BtnClose" to="." method="_on_btn_close_pressed"]

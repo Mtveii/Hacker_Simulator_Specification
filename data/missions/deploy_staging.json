@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "id": "deploy_staging",
+  "order": 3,
+  "title": "Развернуть исправленную версию",
+  "category": "Deployment",
+  "difficulty": 2,
+  "brief": "Подключитесь к staging-серверу по SSH и разверните исправленную версию приложения.",
+  "client": {
+    "name": "Northstar Studio",
+    "contact": "ops@northstar.local"
+  },
+  "reward": {
+    "amount": 400,
+    "currency": "CR",
+    "rating": "4.9"
+  },
+  "context": {
+    "local_user": "player",
+    "local_host": "workstation",
+    "initial_cwd": "~",
+    "variables": {
+      "staging_host": "staging.lab",
+      "staging_user": "deploy",
+      "app_dir": "/var/www/demo-app",
+      "health_url": "http://localhost:8080/health"
+    }
+  },
+  "materials": {
+    "mail_ids": [
+      "mail_deploy_001"
+    ],
+    "browser_pages": [
+      "staging_status"
+    ]
+  },
+  "profiles": {
+    "linux": {
+      "prompt_local": "player@workstation:~$",
+      "prompt_remote": "deploy@staging:~$",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~",
+      "steps": [
+        {
+          "id": "ssh_connect",
+          "goal": "Подключитесь к staging-серверу по SSH.",
+          "hint_l1": "ssh deploy@staging.lab",
+          "hint_l2": "Используйте ssh с адресом из письма клиента.",
+          "accepted_patterns": [
+            {
+              "tokens": ["ssh", "deploy@staging.lab"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "The authenticity of host 'staging.lab (10.0.1.42)' can't be established.\nRSA key fingerprint is SHA256:abc123def456.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'staging.lab' (RSA) to the list of known hosts.\ndeploy@staging.lab's password: \nLast login: Mon Jan 15 09:00:00 2024 from 10.0.1.1\ndeploy@staging:~$ ",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "ssh: connect to host staging.lab port 22: Connection timed out\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "session_remote": true,
+            "current_host": "staging.lab",
+            "cwd": "~"
+          },
+          "prompt_override": "deploy@staging:~$",
+          "next_step": "enter_app_dir"
+        },
+        {
+          "id": "enter_app_dir",
+          "goal": "Перейдите в каталог приложения на сервере.",
+          "hint_l1": "cd /var/www/demo-app",
+          "hint_l2": "Перейдите в каталог, указанный в письме клиента.",
+          "accepted_patterns": [
+            {
+              "tokens": ["cd", "/var/www/demo-app"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "bash: cd: /var/www/demo-app: No such file or directory\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "cwd": "/var/www/demo-app"
+          },
+          "next_step": "pull_code"
+        },
+        {
+          "id": "pull_code",
+          "goal": "Обновите код приложения из репозитория.",
+          "hint_l1": "git pull",
+          "hint_l2": "Используйте git pull для получения последних изменений.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "pull"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "remote: Enumerating objects: 5, done.\nremote: Counting objects: 100% (5/5), done.\nremote: Compressing objects: 100% (3/3), done.\nremote: Total 5 (delta 2), reused 5 (delta 2), pack-reused 0\nUnpacking objects: 100% (5/5), done.\nFrom staging.lab:/var/www/demo-app\n   a1b2c3d..f9e8d7c  main     -> origin/main\nUpdating a1b2c3d..f9e8d7c\nFast-forward\n src/index.js | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "code_updated": true
+          },
+          "next_step": "restart_app"
+        },
+        {
+          "id": "restart_app",
+          "goal": "Перезапустите приложение на сервере.",
+          "hint_l1": "systemctl restart demo-app",
+          "hint_l2": "Используйте systemctl для перезапуска сервиса demo-app.",
+          "accepted_patterns": [
+            {
+              "tokens": ["systemctl", "restart", "demo-app"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "systemctl: command not recognized\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "app_restarted": true
+          },
+          "next_step": "check_health"
+        },
+        {
+          "id": "check_health",
+          "goal": "Проверьте статус приложения.",
+          "hint_l1": "curl http://localhost:8080/health",
+          "hint_l2": "Используйте curl для проверки эндпоинта состояния приложения.",
+          "accepted_patterns": [
+            {
+              "tokens": ["curl", "http://localhost:8080/health"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "{\"status\":\"ok\",\"version\":\"f9e8d7c\",\"uptime\":\"0m 0s\"}\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "curl: (7) Failed to connect to localhost port 8080: Connection refused\n",
+            "exit_code": 7
+          },
+          "state_changes": {
+            "health_checked": true
+          },
+          "next_step": null
+        }
+      ]
+    },
+    "windows": {
+      "prompt_local": "PS C:\\Users\\player>",
+      "prompt_remote": "deploy@staging:~$",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~",
+      "steps": [
+        {
+          "id": "ssh_connect",
+          "goal": "Подключитесь к staging-серверу по SSH.",
+          "hint_l1": "ssh deploy@staging.lab",
+          "hint_l2": "Используйте ssh с адресом из письма клиента.",
+          "accepted_patterns": [
+            {
+              "tokens": ["ssh", "deploy@staging.lab"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "The authenticity of host 'staging.lab (10.0.1.42)' can't be established.\nRSA key fingerprint is SHA256:abc123def456.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'staging.lab' (RSA) to the list of known hosts.\ndeploy@staging.lab's password: \nLast login: Mon Jan 15 09:00:00 2024 from 10.0.1.1\ndeploy@staging:~$ ",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "ssh : connect to host staging.lab port 22: Connection timed out\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "session_remote": true,
+            "current_host": "staging.lab",
+            "cwd": "~"
+          },
+          "prompt_override": "deploy@staging:~$",
+          "next_step": "enter_app_dir"
+        },
+        {
+          "id": "enter_app_dir",
+          "goal": "Перейдите в каталог приложения на сервере.",
+          "hint_l1": "cd /var/www/demo-app",
+          "hint_l2": "Перейдите в каталог, указанный в письме клиента.",
+          "accepted_patterns": [
+            {
+              "tokens": ["cd", "/var/www/demo-app"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "bash: cd: /var/www/demo-app: No such file or directory\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "cwd": "/var/www/demo-app"
+          },
+          "next_step": "pull_code"
+        },
+        {
+          "id": "pull_code",
+          "goal": "Обновите код приложения из репозитория.",
+          "hint_l1": "git pull",
+          "hint_l2": "Используйте git pull для получения последних изменений.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "pull"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "remote: Enumerating objects: 5, done.\nremote: Counting objects: 100% (5/5), done.\nremote: Compressing objects: 100% (3/3), done.\nremote: Total 5 (delta 2), reused 5 (delta 2), pack-reused 0\nUnpacking objects: 100% (5/5), done.\nFrom staging.lab:/var/www/demo-app\n   a1b2c3d..f9e8d7c  main     -> origin/main\nUpdating a1b2c3d..f9e8d7c\nFast-forward\n src/index.js | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git : command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "code_updated": true
+          },
+          "next_step": "restart_app"
+        },
+        {
+          "id": "restart_app",
+          "goal": "Перезапустите приложение на сервере.",
+          "hint_l1": "systemctl restart demo-app",
+          "hint_l2": "Используйте systemctl для перезапуска сервиса demo-app.",
+          "accepted_patterns": [
+            {
+              "tokens": ["systemctl", "restart", "demo-app"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "systemctl : command not recognized\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "app_restarted": true
+          },
+          "next_step": "check_health"
+        },
+        {
+          "id": "check_health",
+          "goal": "Проверьте статус приложения.",
+          "hint_l1": "curl http://localhost:8080/health",
+          "hint_l2": "Используйте curl для проверки эндпоинта состояния приложения.",
+          "accepted_patterns": [
+            {
+              "tokens": ["curl", "http://localhost:8080/health"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "{\"status\":\"ok\",\"version\":\"f9e8d7c\",\"uptime\":\"0m 0s\"}\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "curl : (7) Failed to connect to localhost port 8080: Connection refused\n",
+            "exit_code": 7
+          },
+          "state_changes": {
+            "health_checked": true
+          },
+          "next_step": null
+        }
+      ]
+    },
+    "macos": {
+      "prompt_local": "player@MacBook ~ %",
+      "prompt_remote": "deploy@staging:~$",
+      "remote_profile": "linux_bash",
+      "initial_cwd": "~",
+      "steps": [
+        {
+          "id": "ssh_connect",
+          "goal": "Подключитесь к staging-серверу по SSH.",
+          "hint_l1": "ssh deploy@staging.lab",
+          "hint_l2": "Используйте ssh с адресом из письма клиента.",
+          "accepted_patterns": [
+            {
+              "tokens": ["ssh", "deploy@staging.lab"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "The authenticity of host 'staging.lab (10.0.1.42)' can't be established.\nRSA key fingerprint is SHA256:abc123def456.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'staging.lab' (RSA) to the list of known hosts.\ndeploy@staging.lab's password: \nLast login: Mon Jan 15 09:00:00 2024 from 10.0.1.1\ndeploy@staging:~$ ",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "ssh: connect to host staging.lab port 22: Connection timed out\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "session_remote": true,
+            "current_host": "staging.lab",
+            "cwd": "~"
+          },
+          "prompt_override": "deploy@staging:~$",
+          "next_step": "enter_app_dir"
+        },
+        {
+          "id": "enter_app_dir",
+          "goal": "Перейдите в каталог приложения на сервере.",
+          "hint_l1": "cd /var/www/demo-app",
+          "hint_l2": "Перейдите в каталог, указанный в письме клиента.",
+          "accepted_patterns": [
+            {
+              "tokens": ["cd", "/var/www/demo-app"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "bash: cd: /var/www/demo-app: No such file or directory\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "cwd": "/var/www/demo-app"
+          },
+          "next_step": "pull_code"
+        },
+        {
+          "id": "pull_code",
+          "goal": "Обновите код приложения из репозитория.",
+          "hint_l1": "git pull",
+          "hint_l2": "Используйте git pull для получения последних изменений.",
+          "accepted_patterns": [
+            {
+              "tokens": ["git", "pull"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "remote: Enumerating objects: 5, done.\nremote: Counting objects: 100% (5/5), done.\nremote: Compressing objects: 100% (3/3), done.\nremote: Total 5 (delta 2), reused 5 (delta 2), pack-reused 0\nUnpacking objects: 100% (5/5), done.\nFrom staging.lab:/var/www/demo-app\n   a1b2c3d..f9e8d7c  main     -> origin/main\nUpdating a1b2c3d..f9e8d7c\nFast-forward\n src/index.js | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "git: command did not match the expected operation\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "code_updated": true
+          },
+          "next_step": "restart_app"
+        },
+        {
+          "id": "restart_app",
+          "goal": "Перезапустите приложение на сервере.",
+          "hint_l1": "systemctl restart demo-app",
+          "hint_l2": "Используйте systemctl для перезапуска сервиса demo-app.",
+          "accepted_patterns": [
+            {
+              "tokens": ["systemctl", "restart", "demo-app"],
+              "case_sensitive": true,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "systemctl: command not recognized\n",
+            "exit_code": 1
+          },
+          "state_changes": {
+            "app_restarted": true
+          },
+          "next_step": "check_health"
+        },
+        {
+          "id": "check_health",
+          "goal": "Проверьте статус приложения.",
+          "hint_l1": "curl http://localhost:8080/health",
+          "hint_l2": "Используйте curl для проверки эндпоинта состояния приложения.",
+          "accepted_patterns": [
+            {
+              "tokens": ["curl", "http://localhost:8080/health"],
+              "case_sensitive": false,
+              "allow_extra_whitespace": true
+            }
+          ],
+          "success": {
+            "stdout": "{\"status\":\"ok\",\"version\":\"f9e8d7c\",\"uptime\":\"0m 0s\"}\n",
+            "stderr": "",
+            "exit_code": 0
+          },
+          "error_cases": [],
+          "fallback_error": {
+            "stdout": "",
+            "stderr": "curl: (7) Failed to connect to localhost port 8080: Connection refused\n",
+            "exit_code": 7
+          },
+          "state_changes": {
+            "health_checked": true
+          },
+          "next_step": null
+        }
+      ]
+    }
+  },
+  "completion": {
+    "required_state": [
+      "session_remote",
+      "code_updated",
+      "app_restarted",
+      "health_checked"
+    ],
+    "message": "Приложение развернуто на staging-сервере."
+  }
+}

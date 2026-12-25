@@ -1,0 +1,23 @@
+config/name="Hacker Simulator"
+config/icon="res://assets/icons/icon.svg"
+application/main_scene="res://scenes/boot/Boot.tscn"
+rendering/quality/drivers/compatibility/shaderless=true
+
+display/window/size/viewport_width=1920
+display/window/size/viewport_height=1080
+display/window/size/test_width=1280
+display/window/size/test_height=720
+display/window/stretch/mode="canvas_items"
+display/window/stretch/aspect="keep"
+display/window/stretch/shrink=1
+
+input/mouse/default_cursor_shape=0
+
+[autoload]
+SaveService="res://scripts/save/SaveService.gd"
+DesktopWindowManager="res://scripts/desktop/DesktopWindowManager.gd"
+MissionRepository="res://scripts/simulation/MissionRepository.gd"
+MissionRuntime="res://scripts/simulation/MissionRuntime.gd"
+
+[gui]
+theme/default/Theme="res://themes/theme.tres"

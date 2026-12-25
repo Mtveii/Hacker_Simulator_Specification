@@ -1,0 +1,29 @@
+{
+  "project": "Hacker Simulator",
+  "docs_version": 1,
+  "engine": "Godot 4.x",
+  "language": "GDScript 2.0",
+  "core_rule": "Player-entered terminal text is parsed as data and is never executed by the host OS.",
+  "documents": [
+    "AGENTS.md",
+    "DECISIONS.md",
+    "GAME_DESIGN.md",
+    "MISSION_FORMAT.md",
+    "QA_TEST_PLAN.md",
+    "README.md",
+    "TECHNICAL_DESIGN.md",
+    "TODO.md",
+    "UI_UX_SPEC.md"
+  ],
+  "example_missions": [
+    "examples/mission_repo_clone.json"
+  ],
+  "non_negotiable": [
+    "One command is evaluated immediately after each Enter.",
+    "Matching command tokens are highlighted orange while typing.",
+    "Use token matching and explicitly authored alternatives, not whole-line string equality.",
+    "Terminal responses are realistic simulated stdout/stderr.",
+    "Campaign is linear and progression is difficulty only.",
+    "The desktop stays visually consistent for Linux, Windows, and macOS shell profiles."
+  ]
+}

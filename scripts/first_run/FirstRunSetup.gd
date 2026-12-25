@@ -1,0 +1,33 @@
+class_name FirstRunSetup
+extends Control
+
+@onready var save_service: SaveService = get_node("/root/SaveService")
+@onready var btn_linux: Button = %BtnLinux
+@onready var btn_windows: Button = %BtnWindows
+@onready var btn_macos: Button = %BtnMacos
+
+func _ready() -> void:
+	btn_linux.pressed = true
+	btn_linux.grab_focus()
+
+func _on_btn_linux_pressed() -> void:
+	_save_and_continue("linux")
+
+func _on_btn_windows_pressed() -> void:
+	_save_and_continue("windows")
+
+func _on_btn_macos_pressed() -> void:
+	_save_and_continue("macos")
+
+func _save_and_continue(profile: String) -> void:
+	var data: Dictionary = {
+		"save_version": 1,
+		"terminal_profile": profile,
+		"completed_missions": [],
+		"next_order": 1,
+		"active_mission_id": "",
+		"active_step_index": 0,
+		"settings": {}
+	}
+	save_service.save(data)
+	get_tree().change_scene_to_file("res://scenes/desktop/Desktop.tscn")

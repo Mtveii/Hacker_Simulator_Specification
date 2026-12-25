@@ -1,0 +1,5 @@
+{
+  "id": "git_repo_demo_app",
+  "title": "Репозиторий demo-app",
+  "content": "<h1>Учебный репозиторий demo-app</h1>\n<p>URL для клонирования: <code>https://git.local/northstar/demo-app.git</code></p>\n<p>Команда для клонирования:</p>\n<pre>git clone https://git.local/northstar/demo-app.git</pre>\n<p>После клонирования перейдите в каталог:</p>\n<pre>cd demo-app</pre>\n<p>И проверьте состояние:</p>\n<pre>git status</pre>\n"
+}

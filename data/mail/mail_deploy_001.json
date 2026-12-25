@@ -1,0 +1,12 @@
+{
+  "id": "mail_deploy_001",
+  "subject": "Развёртывание на staging",
+  "from": "ops@northstar.local",
+  "to": "player@workstation.local",
+  "date": "2024-01-16",
+  "read": false,
+  "body": "Здравствуйте,\n\nНеобходимо развернуть исправленную версию на staging-сервере.\n\nАдрес сервера: deploy@staging.lab\nПуть к приложению на сервере: /var/www/demo-app\n\nПосле подключения выполните:\n1. Обновите код (git pull)\n2. Перезапустите приложение (systemctl restart demo-app)\n3. Проверьте статус (curl http://localhost:8080/health)\n\nС уважением,\nNorthstar Studio",
+  "links": [
+    {"label": "Статус staging-сервера", "url": "local://staging_status"}
+  ]
+}

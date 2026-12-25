@@ -1,0 +1,5 @@
+{
+  "id": "staging_status",
+  "title": "Статус staging-сервера",
+  "content": "<h1>Staging-сервер: staging.lab</h1>\n<p>IP: 10.0.1.42</p>\n<p>SSH: deploy@staging.lab</p>\n<p>Приложение: demo-app (порт 8080)</p>\n<p>Последний развёртываемый коммит: a1b2c3d</p>\n<p>Статус сервиса: остановлен (требуется развёртывание)</p>\n"
+}
