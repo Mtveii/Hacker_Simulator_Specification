@@ -12,6 +12,8 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/integration/CampaignFlowTest.gd",
 	"res://tests/integration/FullAspectTest.gd",
 	"res://tests/unit/PseudoCommandTest.gd",
+	"res://tests/integration/VisualConsoleTest.gd",
+	"res://tests/unit/CommandCoverageTest.gd",
 ]
 
 func _initialize() -> void:
@@ -30,6 +32,11 @@ func _run() -> void:
 			continue
 		var node: Node = script.new()
 		root.add_child(node)
+		if node.has_method("is_test_finished"):
+			var frames: int = 0
+			while not node.call("is_test_finished") and frames < 120:
+				await process_frame
+				frames += 1
 		total_passed += int(node.get("passed"))
 		total_failed += int(node.get("failed"))
 		root.remove_child(node)

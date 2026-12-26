@@ -34,7 +34,11 @@ var command_history: Array = []
 var history_index: int = -1
 var max_history_lines: int = 500
 var _output_entries: int = 0
+var _history_text: String = ""
 var active_mission_id: String = ""
+
+func get_output_buffer() -> String:
+	return _history_text
 
 @onready var save_service: SaveService = get_node("/root/SaveService")
 
@@ -83,10 +87,28 @@ func start_mission(mission_id: String) -> void:
 	_refresh_current_patterns()
 	_save_mission_state()
 
+func _pseudo_cwd_display() -> String:
+	var path: String = pseudo.cwd if pseudo != null else TerminalPseudoCommand.HOME_PATH
+	if path == TerminalPseudoCommand.HOME_PATH:
+		return "~"
+	if path.begins_with(TerminalPseudoCommand.HOME_PATH):
+		return "~" + path.substr(TerminalPseudoCommand.HOME_PATH.length() - 1).trim_suffix("/")
+	return path.trim_suffix("/")
+
 func _profile_prompt() -> String:
 	var profile: ShellProfile = ShellProfile.get_profile(_profile_id)
 	if active_mission_id == "" or mission_runtime.mission_id != active_mission_id or mission_runtime.is_completed:
-		return profile.prompt_local
+		var rel: String = _pseudo_cwd_display()
+		var base: String = profile.prompt_local
+		if "C:\\Users\\player>" in base:
+			var win_marker: String = "C:\\Users\\player>"
+			var win_idx: int = base.find(win_marker)
+			var win_rel: String = "" if rel == "~" else "\\" + rel.trim_prefix("~/").replace("/", "\\")
+			return base.substr(0, win_idx) + "C:\\Users\\player" + win_rel + ">" + base.substr(win_idx + win_marker.length())
+		if "~" in base:
+			var tilde_idx: int = base.find("~")
+			return base.substr(0, tilde_idx) + rel + base.substr(tilde_idx + 1)
+		return base
 	if bool(mission_runtime.variables.get("session_remote", false)):
 		return str(mission_runtime.variables.get("prompt_remote", profile.prompt_remote))
 	var mission: Dictionary = mission_repository.get_mission(active_mission_id)
@@ -158,10 +180,18 @@ func _on_input_text_entered(text: String) -> void:
 		var pr: Dictionary = pseudo.handle(text)
 		if pr.get("handled", false):
 			_handle_pseudo(pr)
+			_update_prompt()
 			input_line.grab_focus()
 			return
 		elif lower == "help":
 			_print_help()
+			input_line.grab_focus()
+			return
+		else:
+			var cmd_name: String = text.strip_edges().split(" ")[0]
+			_print_output("bash: %s: command not found\n" % [cmd_name], OUTPUT_ERROR)
+			window_manager.play_sfx("command_error")
+			_scroll_to_bottom()
 			input_line.grab_focus()
 			return
 
@@ -218,6 +248,7 @@ func _on_mission_completed(p_mission_id: String) -> void:
 	save_service.mission_variables = {}
 	save_service.mission_completed_steps = []
 	active_mission_id = ""
+	mission_runtime.clear_mission()
 	save_service.save()
 	window_manager.play_sfx("mission_complete")
 
@@ -281,15 +312,21 @@ func _print_output(text: String, output_type: int = OUTPUT_NORMAL) -> void:
 	if color != OUTPUT_COLOR:
 		bbcode = "[color=%s]%s[/color]" % [color, bbcode]
 
-	history.text += bbcode + "\n"
+	history.append_text(bbcode + "\n")
+	_history_text += bbcode + "\n"
 	_output_entries += 1
 	if _output_entries > max_history_lines:
-		history.text = ""
-		_output_entries = 0
+		var lines: Array = _history_text.split("\n", false)
+		lines = lines.slice(max(0, lines.size() - max_history_lines))
+		_history_text = "\n".join(lines) + "\n"
+		history.clear()
+		history.append_text(_history_text)
+		_output_entries = lines.size()
 	_scroll_to_bottom()
 
 func _clear_history() -> void:
-	history.text = ""
+	history.clear()
+	_history_text = ""
 	_output_entries = 0
 
 func _print_help() -> void:

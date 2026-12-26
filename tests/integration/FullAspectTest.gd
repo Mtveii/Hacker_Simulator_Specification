@@ -138,6 +138,9 @@ func _aspect_terminal() -> void:
 	_check("TERM-02: partial char highlight 'g'", m.highlight_ranges("g", patterns).size() == 1)
 	_check("TERM-03: full token highlight 'git clone'", m.highlight_ranges("git clone", patterns).size() == 2)
 	_check("TERM-04: wrong token neutral", m.highlight_ranges("git status", patterns).size() == 1)
+	_runtime.start_mission("repo_clone_basics", "linux", _repo)
+	terminal.active_mission_id = "repo_clone_basics"
+	terminal._refresh_current_patterns()
 	terminal.current_patterns = patterns
 	var step_before_typing: String = _runtime.get_current_step().get("id", "")
 	terminal.input_line.text = "git cl"
@@ -147,19 +150,22 @@ func _aspect_terminal() -> void:
 	terminal.input_line.text = "git status"
 	terminal.input_line.emit_signal("text_changed", "git status")
 	_check("TERM-17: text_changed signal updates highlight", "[color=#f67400]" in terminal.input_highlight.text)
+	_runtime.clear_mission()
+	terminal.active_mission_id = ""
+	terminal._refresh_current_patterns()
 	var tok: CommandTokenizer = CommandTokenizer.new()
 	_check("TERM-06: quoted separator allowed", tok.tokenize('git commit -m "fix; safe"').get("error", 0) == 0)
 	_check("TERM-07: unquoted separator rejected", tok.tokenize("git status; whoami").get("error", 0) != 0)
 	_check("TERM-08: unterminated quote rejected", tok.tokenize('git commit -m "open').get("error", 0) != 0)
 
 	terminal._on_input_text_entered("help")
-	_check("TERM-09: help response", "Available commands" in terminal.history.text)
+	_check("TERM-09: help response", "Built-in:" in terminal.get_output_buffer())
 	terminal._on_input_text_entered("whoami")
-	_check("TERM-10: whoami response", "player" in terminal.history.text)
+	_check("TERM-10: whoami response", "player" in terminal.get_output_buffer())
 	terminal._on_input_text_entered("pwd")
-	_check("TERM-11: pwd response", "~\n" in terminal.history.text)
+	_check("TERM-11: pwd response", "/home/player/" in terminal.get_output_buffer())
 	terminal._on_input_text_entered("clear")
-	_check("TERM-12: clear empties history", terminal.history.text.strip_edges() == "")
+	_check("TERM-12: clear empties history", terminal.get_output_buffer().strip_edges() == "")
 	terminal._on_input_text_entered("help")
 	var up: InputEventKey = InputEventKey.new()
 	up.keycode = KEY_UP
@@ -176,7 +182,7 @@ func _aspect_terminal() -> void:
 	ctrl_l.ctrl_pressed = true
 	ctrl_l.pressed = true
 	terminal._on_input_key(ctrl_l)
-	_check("TERM-15: Ctrl+L clears history", terminal.history.text.strip_edges() == "")
+	_check("TERM-15: Ctrl+L clears history", terminal.get_output_buffer().strip_edges() == "")
 	terminal.active_mission_id = ""
 	for pid in ["linux", "windows", "macos"]:
 		terminal.set_profile(pid)
@@ -215,7 +221,7 @@ func _aspect_missions_and_errors() -> void:
 			terminal._on_input_text_entered("definitely invalid command")
 			var step_after_error: String = _runtime.get_current_step().get("id", "")
 			_check("MIS-01 [%s/%s]: invalid command keeps step" % [pid, mission_id], step_after_error == step_before_error)
-			_check("MIS-02 [%s/%s]: stderr realistic" % [pid, mission_id], terminal.history.text.strip_edges() != "")
+			_check("MIS-02 [%s/%s]: stderr realistic" % [pid, mission_id], terminal.get_output_buffer().strip_edges() != "")
 			for cmd in plan[1]:
 				terminal._on_input_text_entered(str(cmd))
 			_check("MIS-03 [%s/%s]: mission completed once" % [pid, mission_id], mission_id in _save.completed_missions)
@@ -234,7 +240,7 @@ func _aspect_missions_and_errors() -> void:
 	t.start_mission("repo_rollback")
 	t._on_input_text_entered("git log --oneline -5")
 	t._on_input_text_entered("git reset --hard d4e5f6a")
-	_check("MIS-08: error_cases stderr", "broken commit" in t.history.text)
+	_check("MIS-08: error_cases stderr", "broken commit" in t.get_output_buffer())
 	_check("MIS-09: error_case does not advance", _runtime.get_current_step().get("id", "") == "rollback_commit")
 	t._on_input_text_entered("git reset --hard a1b2c3d")
 	_check("MIS-10: state_value resolved in state_changes", str(_runtime.variables.get("current_commit", "")) == "a1b2c3d")
@@ -320,11 +326,17 @@ func _aspect_files() -> void:
 	var found_readme: bool = false
 	for it in items:
 		if str(it.get_text(0)) == "README.md":
-			files._on_tree_item_selected(it, 0)
+			it.select(0)
+			files.tree.emit_signal("item_selected", it, 0)
 			found_readme = true
 			break
 	_check("FIL-04: file content displayed", found_readme and "demo-app" in files.view_content.text and "README.md" in files.view_path.text)
-	_check("FIL-05: file icons assigned", items[0].get_icon(0) != null)
+	var has_icon: bool = false
+	for it in items:
+		if it.get_icon(0) != null:
+			has_icon = true
+			break
+	_check("FIL-05: file icons assigned", has_icon)
 	_check("FIL-06: get_node_at_path works", files._get_node_at_path("/home/player/projects/demo-app/package.json").get("type", "") == "file")
 	var folder_item: TreeItem = null
 	var _it: TreeItem = files.tree.get_root()

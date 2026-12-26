@@ -33,7 +33,7 @@ window/stretch/shrink=1
 
 [gui]
 
-theme/default="res://themes/theme.tres"
+theme/custom="res://themes/theme.tres"
 
 [rendering]
 

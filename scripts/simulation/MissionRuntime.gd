@@ -50,6 +50,16 @@ func start_mission(p_mission_id: String, p_profile_id: String, repository: Missi
 	emit_step_changed()
 	return true
 
+func clear_mission() -> void:
+	mission_id = ""
+	mission_data = {}
+	current_step_index = 0
+	completed_step_ids = []
+	variables = {}
+	is_completed = false
+	attempts_by_step = {}
+	_current_profile_data = {}
+
 func get_current_step() -> Dictionary:
 	if is_completed:
 		return {}
