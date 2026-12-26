@@ -309,7 +309,7 @@ func _aspect_browser() -> void:
 	browser._on_refresh_pressed()
 	_check("BRO-06: refresh keeps page", browser.current_page_id == "git_repo_demo_app")
 	browser._on_address_submitted("https://example.com")
-	_check("BRO-07: external URL blocked locally", browser.current_page_id == "" and "Страница не найдена" in browser.page_view.text)
+	_check("BRO-07: external URL opens simulated Chrome offline page", "https://example.com" in browser.address_bar.text and ("ERR_INTERNET_DISCONNECTED" in browser.page_view.text or "Не удалось подключиться" in browser.page_view.text))
 	browser._on_meta_clicked("local://staging_status")
 	_check("BRO-08: internal meta link navigation", browser.current_page_id == "staging_status")
 
