@@ -1,6 +1,5 @@
 # Godot project
 .import/
-*.import
 *.translation.*
 .godot/
 

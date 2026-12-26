@@ -26,7 +26,7 @@ func _run_all() -> void:
 	_check("PC-12: hostname", _cmd_ok("hostname") and _stdout("hostname").strip_edges() == "workstation")
 	_check("PC-13: uptime returns output", _cmd_ok("uptime") and _stdout("uptime") != "")
 	_check("PC-14: help lists commands", _cmd_ok("help") and "pwd" in _stdout("help") and "ls" in _stdout("help"))
-	_check("PC-15: mission commands not pseudo-handled", not _cmd_ok("git clone https://git.local/northstar/demo-app.git"))
+	_check("PC-15: git clone simulated realistically", _cmd_ok("git clone https://git.local/northstar/demo-app.git") and "Cloning into" in _stdout("git clone https://git.local/northstar/demo-app.git"))
 	_check("PC-16: unknown command not handled", not _cmd_ok("foobarxyz"))
 	_check("PC-17: empty input not handled", not _cmd_ok(""))
 

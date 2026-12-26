@@ -2,11 +2,21 @@ class_name TerminalPseudoCommand
 extends RefCounted
 
 const HOME_PATH: String = "/home/player/"
+const CATALOG_PATH: String = "res://data/terminal/command_catalog.json"
 
 var cwd: String = HOME_PATH
 var virtual_fs: Dictionary = {}
+var catalog: Dictionary = {}
+var git_sim: SimulatedGit = SimulatedGit.new()
+var docker_sim: SimulatedDocker = SimulatedDocker.new()
 
 func _init() -> void:
+	var f: FileAccess = FileAccess.open(CATALOG_PATH, FileAccess.READ)
+	if f != null:
+		var parsed: Variant = JSON.parse_string(f.get_as_text())
+		f.close()
+		if parsed is Dictionary:
+			catalog = parsed
 	virtual_fs = {
 		"/home/player/": {
 			"type": "dir",
@@ -81,7 +91,11 @@ func handle(input: String) -> Dictionary:
 			return _cmd_rm(args)
 		"rmdir":
 			return _cmd_rmdir(args)
-		"cat", "type":
+		"cat":
+			return _cmd_cat(args)
+		"type":
+			if args.is_empty():
+				return _ok(str(catalog.get("type", "type: missing operand\n")))
 			return _cmd_cat(args)
 		"echo":
 			return _ok(" ".join(args) + "\n")
@@ -188,6 +202,20 @@ func handle(input: String) -> Dictionary:
 			return _ok("Built-in: pwd, ls, cd, tree, mkdir, touch, rm, rmdir, cat, echo, head, tail, grep, wc, nl, sort, find, stat, file, du, df, basename, dirname, realpath, which, whoami, id, groups, who, w, users, last, ps, free, nproc, lscpu, lsblk, lsmem, env, date, uname, hostname, uptime, ip, ss, ping, clear, help, history\nMission commands are matched per active scenario step.\n")
 		"history":
 			return _ok("")
+
+	var low: String = cmd.to_lower()
+	if low == "git":
+		return git_sim.handle(args, cwd)
+	if low == "docker":
+		return docker_sim.handle(args)
+
+	var exact: Variant = catalog.get(cmd, catalog.get(low, null))
+	if exact is String:
+		return _ok(str(exact))
+
+	var compound: String = cmd.to_lower() + " " + " ".join(args).to_lower()
+	if catalog.has(compound):
+		return _ok(str(catalog[compound]))
 
 	return result
 

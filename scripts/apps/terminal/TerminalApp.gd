@@ -26,6 +26,7 @@ var mission_runtime: MissionRuntime
 var window_manager: DesktopWindowManager
 var pseudo: TerminalPseudoCommand
 var pseudo_commands: Array = ["pwd", "ls", "cd", "cat", "whoami", "id", "date", "uname", "hostname", "uptime", "clear", "help", "history"]
+const MISSION_SAFE_FALLBACK: Array = ["pwd", "ls", "tree", "whoami", "id", "groups", "date", "uname", "hostname", "uptime", "env", "echo", "printf", "cat", "head", "tail", "grep", "wc", "nl", "sort", "stat", "file", "find", "du", "df", "basename", "dirname", "realpath", "which", "ps", "free", "nproc", "lscpu", "lsblk", "lsmem", "arch", "ip", "ss", "ping"]
 
 var _profile_id: String = "linux"
 var current_patterns: Array = []
@@ -196,7 +197,7 @@ func _on_input_text_entered(text: String) -> void:
 			return
 
 	var result: Dictionary = evaluator.evaluate(text, tokenizer, matcher, mission_runtime, _case_sensitive)
-	if not result.get("accepted", false):
+	if not result.get("accepted", false) and text.strip_edges().split(" ")[0].to_lower() in MISSION_SAFE_FALLBACK:
 		var pr_fallback: Dictionary = pseudo.handle(text)
 		if pr_fallback.get("handled", false):
 			_handle_pseudo(pr_fallback)
