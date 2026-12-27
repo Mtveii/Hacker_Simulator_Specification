@@ -9,6 +9,8 @@ const SCENE_DESKTOP: String = "res://scenes/desktop/Desktop.tscn"
 @onready var mission_runtime: MissionRuntime = get_node("/root/MissionRuntime")
 
 func _ready() -> void:
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	visual_service.apply(save_service.terminal_profile, str(save_service.settings.get("wallpaper_variant", "default")))
 	if not is_instance_valid(save_service):
 		push_error("Boot: SaveService autoload not found. Register it in Project > Project Settings > Autoloads.")
 		return

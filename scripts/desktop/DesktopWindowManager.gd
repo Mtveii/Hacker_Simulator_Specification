@@ -32,6 +32,7 @@ const SFX: Dictionary = {
 }
 
 var _sound_players: Dictionary = {}
+var taskbar_height: int = 44
 
 func _ready() -> void:
 	for key in SFX:
@@ -40,6 +41,13 @@ func _ready() -> void:
 		player.volume_db = -12.0
 		add_child(player)
 		_sound_players[key] = player
+
+func set_taskbar_height(height: int) -> void:
+	taskbar_height = height
+	for app_id in windows:
+		windows[app_id].taskbar_height = height
+		if windows[app_id].is_maximized():
+			windows[app_id].maximize_area()
 
 func play_sfx(sound_id: String) -> void:
 	if _sound_players.has(sound_id):

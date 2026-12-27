@@ -21,6 +21,7 @@ SaveService="res://scripts/save/SaveService.gd"
 DesktopWindowManager="res://scripts/desktop/DesktopWindowManager.gd"
 MissionRepository="res://scripts/simulation/MissionRepository.gd"
 MissionRuntime="res://scripts/simulation/MissionRuntime.gd"
+VisualThemeService="res://scripts/desktop/VisualThemeService.gd"
 
 [display]
 

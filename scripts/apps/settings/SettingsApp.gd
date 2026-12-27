@@ -3,6 +3,7 @@ extends Control
 
 @onready var save_service: SaveService = get_node("/root/SaveService")
 @onready var window_manager: DesktopWindowManager = get_node("/root/DesktopWindowManager")
+@onready var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
 
 @onready var profile_select: OptionButton = %ProfileSelect
 @onready var btn_apply_profile: Button = %BtnApplyProfile
@@ -12,9 +13,9 @@ extends Control
 var _terminal_app: TerminalApp = null
 
 func _ready() -> void:
-	profile_select.add_item("Linux (Bash)", 0)
-	profile_select.add_item("Windows (PowerShell)", 1)
-	profile_select.add_item("macOS (zsh)", 2)
+	profile_select.add_item("Linux Mint / Cinnamon (Bash)", 0)
+	profile_select.add_item("Windows 11 (PowerShell)", 1)
+	profile_select.add_item("macOS Sonoma (zsh)", 2)
 	profile_select.select(0)
 	if save_service.terminal_profile == "windows":
 		profile_select.select(1)
@@ -40,6 +41,7 @@ func _on_apply_profile_pressed() -> void:
 		2: profile_id = "macos"
 	save_service.terminal_profile = profile_id
 	save_service.settings["terminal_profile"] = profile_id
+	visual_service.apply(profile_id, str(save_service.settings.get("wallpaper_variant", "default")))
 	_save()
 	_terminal_app = window_manager.get_app_content("terminal") as TerminalApp
 	if _terminal_app != null:

@@ -9,7 +9,8 @@ signal focused(app_id: String)
 @export var min_size: Vector2 = Vector2(400, 300)
 
 const TITLEBAR_HEIGHT: int = 32
-const TASKBAR_HEIGHT: int = 44
+@export var taskbar_height: int = 44
+var _top_bar: bool = false
 const RESIZE_EDGE: int = 6
 
 var _dragging: bool = false
@@ -34,6 +35,10 @@ func _ready() -> void:
 	custom_minimum_size = min_size
 	_normal_rect = Rect2(global_position, size)
 
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	visual_service.visual_profile_changed.connect(func(_id: String): _apply_os_visual())
+	_apply_os_visual()
+
 	btn_minimize.pressed.connect(_on_minimize_pressed)
 	btn_maximize.pressed.connect(_on_maximize_pressed)
 	btn_close.pressed.connect(_on_close_pressed)
@@ -45,6 +50,46 @@ func _ready() -> void:
 
 func set_title_icon(texture: Texture2D) -> void:
 	title_icon.texture = texture
+
+func _apply_os_visual() -> void:
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	_top_bar = p.taskbar_position == "top"
+	btn_minimize.icon = load(p.window_button_icons["minimize"])
+	btn_maximize.icon = load(p.window_button_icons["maximize"])
+	btn_close.icon = load(p.window_button_icons["close"])
+	var titlebar: HBoxContainer = %Titlebar
+	if p.window_controls_side == "left":
+		titlebar.move_child(btn_close, 0)
+		titlebar.move_child(btn_maximize, 0)
+		titlebar.move_child(btn_minimize, 0)
+		titlebar.move_child(title_icon, 3)
+		titlebar.move_child(title_label, 4)
+	else:
+		titlebar.move_child(title_icon, 0)
+		titlebar.move_child(title_label, 1)
+		titlebar.move_child(btn_minimize, titlebar.get_child_count() - 2)
+		titlebar.move_child(btn_maximize, titlebar.get_child_count() - 1)
+		titlebar.move_child(btn_close, titlebar.get_child_count() - 1)
+	get_node("WindowFrame").add_theme_stylebox_override("panel", _window_box(p))
+	if _state == "maximized":
+		maximize_area()
+
+func _window_box(p: OsVisualProfile) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = p.titlebar_bg
+	sb.border_color = p.border
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.corner_radius_top_left = p.corner_radius
+	sb.corner_radius_top_right = p.corner_radius
+	sb.corner_radius_bottom_left = p.corner_radius
+	sb.corner_radius_bottom_right = p.corner_radius
+	sb.shadow_size = 4
+	sb.shadow_color = Color(0, 0, 0, 0.25)
+	return sb
 
 func _on_minimize_pressed() -> void:
 	minimize()
@@ -82,10 +127,12 @@ func maximize() -> void:
 		return
 	_state = "maximized"
 	_normal_rect = Rect2(global_position, size)
+	maximize_area()
+
+func maximize_area() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var taskbar_height: float = float(TASKBAR_HEIGHT)
-	global_position = Vector2(0, 0)
-	size = Vector2(viewport_size.x, viewport_size.y - taskbar_height)
+	global_position = Vector2(0, 28) if _top_bar else Vector2(0, 0)
+	size = Vector2(viewport_size.x, viewport_size.y - float(taskbar_height) - (28.0 if _top_bar else 0.0))
 
 func bring_to_front() -> void:
 	var parent: Control = get_parent()
@@ -103,10 +150,10 @@ func add_content(node: Node) -> void:
 
 func clamp_to_screen() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var taskbar_height: float = float(TASKBAR_HEIGHT)
+	var top_offset: float = 28.0 if _top_bar else 0.0
 	var pos: Vector2 = global_position
 	pos.x = clamp(pos.x, 0.0, max(0.0, viewport_size.x - size.x))
-	pos.y = clamp(pos.y, 0.0, max(0.0, viewport_size.y - size.y - taskbar_height))
+	pos.y = clamp(pos.y, top_offset, max(top_offset, viewport_size.y - size.y - float(taskbar_height)))
 	global_position = pos
 
 func _get_edge_at(local_pos: Vector2) -> String:

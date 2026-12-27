@@ -29,6 +29,9 @@ func apply_profile(profile: String) -> void:
 		"settings": {}
 	}
 	save_service.save_service_apply(data)
+	if is_inside_tree():
+		var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+		visual_service.apply(profile)
 	save_service.save(data)
 
 func _save_and_continue(profile: String) -> void:
