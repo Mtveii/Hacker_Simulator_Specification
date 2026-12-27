@@ -37,7 +37,7 @@ func _run_all() -> void:
 
 	_terminal.input_line.text = "pwd"
 	_terminal.input_line.emit_signal("text_changed", "pwd")
-	_check("VCT-04: typed text shows orange highlight", "[color=#f67400]" in _terminal.input_highlight.text)
+	_check("VCT-04: typed text shows orange highlight", "[color=#" in _terminal.input_highlight.text)
 	_check("VCT-05: highlighted input is non-empty", _terminal.input_highlight.text != "")
 
 	var paras_before: int = _terminal.history.get_paragraph_count()

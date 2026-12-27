@@ -54,8 +54,8 @@ scroll_following = true
 selection_enabled = true
 theme_override_fonts/normal_font = ExtResource("2_mono")
 theme_override_font_sizes/normal_font_size = 13
-theme_override_colors/default_color = Color(0.914, 0.918, 0.933, 1)
 
+metadata/os_role = "text"
 [node name="InputRow" type="HBoxContainer" parent="Background/VBoxContainer"]
 custom_minimum_size = Vector2(0, 28)
 theme_override_constants/separation = 6
@@ -63,10 +63,10 @@ theme_override_constants/separation = 6
 [node name="PromptLabel" type="Label" parent="Background/VBoxContainer/InputRow"]
 unique_name_in_owner = true
 theme_override_fonts/font = ExtResource("2_mono")
-theme_override_colors/font_color = Color(0.161, 0.678, 0.51, 1)
 theme_override_font_sizes/font_size = 13
 vertical_alignment = 1
 
+metadata/os_role = "prompt"
 [node name="InputContainer" type="Control" parent="Background/VBoxContainer/InputRow"]
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 26)
@@ -83,8 +83,8 @@ scroll_active = false
 mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("2_mono")
 theme_override_font_sizes/normal_font_size = 13
-theme_override_colors/default_color = Color(0.914, 0.918, 0.933, 1)
 
+metadata/os_role = "text"
 [node name="InputLine" type="LineEdit" parent="Background/VBoxContainer/InputRow/InputContainer"]
 unique_name_in_owner = true
 anchors_preset = 15
@@ -94,9 +94,9 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("2_mono")
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.914, 0.918, 0.933, 0)
 theme_override_colors/caret_color = Color(0.914, 0.918, 0.933, 1)
 theme_override_colors/selection_color = Color(0.961, 0.62, 0.043, 0.3)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_input")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_input")
 caret_blink = true
+metadata/os_role = "text"

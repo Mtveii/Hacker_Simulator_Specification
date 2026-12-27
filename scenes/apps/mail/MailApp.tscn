@@ -22,9 +22,9 @@ custom_minimum_size=Vector2(280, 0)
 
 [node name="ListLabel" type="Label" parent="HSplit/ListPanel"]
 text="Почта"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=16
 
+metadata/os_role = "text"
 [node name="MailList" type="ItemList" parent="HSplit/ListPanel"]
 unique_name_in_owner=true
 anchors_preset = 15
@@ -44,20 +44,20 @@ theme_override_constants/separation=8
 
 [node name="ViewSender" type="Label" parent="HSplit/ViewPanel/ViewHeader"]
 unique_name_in_owner=true
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "text"
 [node name="ViewSubject" type="Label" parent="HSplit/ViewPanel/ViewHeader"]
 unique_name_in_owner=true
 size_flags_horizontal=3
-theme_override_colors/font_color=Color(0.961, 0.62, 0.043, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "accent"
 [node name="ViewDate" type="Label" parent="HSplit/ViewPanel/ViewHeader"]
 unique_name_in_owner=true
-theme_override_colors/font_color=Color(0.541, 0.569, 0.612, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "muted"
 [node name="ViewBody" type="RichTextLabel" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
 anchors_preset = 15
@@ -68,9 +68,9 @@ grow_vertical=2
 size_flags_vertical=3
 bbcode_enabled=true
 custom_minimum_size=Vector2(0, 180)
-theme_override_colors/default_color = Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/normal_font_size = 13
 
+metadata/os_role = "text"
 [node name="ViewLinks" type="VBoxContainer" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
 theme_override_constants/separation=6

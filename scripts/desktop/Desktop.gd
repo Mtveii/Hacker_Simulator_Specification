@@ -41,41 +41,53 @@ func _apply_visual() -> void:
 	btn_app_launcher.icon = load(p.menu_icon)
 	btn_settings.text = p.settings_label
 	taskbar.add_theme_stylebox_override("panel", _make_bar_style(p.taskbar_bg))
+	var btn_h: int = 18 if p.taskbar_position == "top" else 24
+	btn_app_launcher.custom_minimum_size = Vector2(90, btn_h)
+	btn_settings.custom_minimum_size = Vector2(110, btn_h)
 	match p.taskbar_position:
 		"top":
+			taskbar.custom_minimum_size = Vector2(0, 40)
 			taskbar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+			taskbar.offset_left = 0.0
 			taskbar.offset_top = 0.0
-			taskbar.offset_bottom = 28.0
+			taskbar.offset_right = 0.0
+			taskbar.offset_bottom = 40.0
 			row.add_theme_constant_override("separation", 14)
 			$Taskbar/TaskbarRow/LeftPad.visible = false
 			$Taskbar/TaskbarRow/RightPad.visible = false
 			$Taskbar/TaskbarRow/Spacer.visible = true
-			launcher.position = Vector2(0, 28)
+			launcher.position = Vector2(0, 40)
 		"bottom_center":
+			taskbar.custom_minimum_size = Vector2(0, 48)
 			taskbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			taskbar.offset_left = 0.0
 			taskbar.offset_top = -48.0
+			taskbar.offset_right = 0.0
 			taskbar.offset_bottom = 0.0
 			$Taskbar/TaskbarRow/LeftPad.visible = true
 			$Taskbar/TaskbarRow/RightPad.visible = true
 			$Taskbar/TaskbarRow/Spacer.visible = false
 			launcher.position = Vector2(0, 0)
 		_:
+			taskbar.custom_minimum_size = Vector2(0, 44)
 			taskbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			taskbar.offset_left = 0.0
 			taskbar.offset_top = -44.0
+			taskbar.offset_right = 0.0
 			taskbar.offset_bottom = 0.0
 			$Taskbar/TaskbarRow/LeftPad.visible = false
 			$Taskbar/TaskbarRow/RightPad.visible = false
 			$Taskbar/TaskbarRow/Spacer.visible = true
 			launcher.position = Vector2(0, 0)
-	window_manager.set_taskbar_height(28 if p.taskbar_position == "top" else (48 if p.taskbar_position == "bottom_center" else 44))
+	window_manager.set_taskbar_height(40 if p.taskbar_position == "top" else (48 if p.taskbar_position == "bottom_center" else 44))
 
 func _make_bar_style(bg: Color) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.content_margin_left = 6.0
 	sb.content_margin_right = 6.0
-	sb.content_margin_top = 3.0
-	sb.content_margin_bottom = 3.0
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 1.0
 	return sb
 
 func _update_clock() -> void:

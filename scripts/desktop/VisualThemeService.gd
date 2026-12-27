@@ -16,6 +16,30 @@ func apply(profile_id: String, variant: String = wallpaper_variant) -> void:
 	var theme: Theme = _build_theme(p)
 	get_tree().root.theme = theme
 	visual_profile_changed.emit(p.id)
+	_refresh_controls()
+
+func _refresh_controls() -> void:
+	var p: OsVisualProfile = OsVisualProfile.get_profile(current_profile_id)
+	_apply_role_to_tree(get_tree().root, p)
+
+func _apply_role_to_tree(node: Node, p: OsVisualProfile) -> void:
+	if node is Control:
+		var c: Control = node as Control
+		var role: String = str(c.get_meta("os_role", ""))
+		var color_prop: String = "default_color" if c is RichTextLabel else "font_color"
+		match role:
+			"accent":
+				c.add_theme_color_override(color_prop, p.accent)
+			"muted":
+				c.add_theme_color_override(color_prop, p.text_muted)
+			"text":
+				c.add_theme_color_override(color_prop, p.text)
+			"prompt":
+				c.add_theme_color_override("font_color", p.prompt_color)
+			"":
+				pass
+	for child in node.get_children():
+		_apply_role_to_tree(child, p)
 
 func get_wallpaper() -> String:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(current_profile_id)
@@ -35,6 +59,12 @@ func _build_theme(p: OsVisualProfile) -> Theme:
 	theme.set_color("text_muted", "Control", p.text_muted)
 	theme.set_color("accent_orange", "Control", p.accent)
 	theme.set_color("accent_orange_dim", "Control", p.accent_dim)
+	theme.set_color("accent", "Control", p.accent)
+	theme.set_color("accent_dim", "Control", p.accent_dim)
+	theme.set_color("default_color", "RichTextLabel", p.text)
+	theme.set_color("font_color", "Label", p.text)
+	theme.set_color("font_color", "Tree", p.text)
+	theme.set_color("font_color", "ItemList", p.text)
 	theme.set_color("stderr", "Control", Color(0.863, 0.149, 0.149, 1))
 	theme.set_color("stdout_dim", "Control", Color(0.161, 0.678, 0.51, 1))
 	theme.set_color("terminal_bg", "Control", Color(0.118, 0.133, 0.165, 1))
@@ -69,7 +99,7 @@ func _box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:
 	sb.corner_radius_bottom_left = radius
 	sb.corner_radius_bottom_right = radius
 	sb.content_margin_left = 8.0
-	sb.content_margin_top = 5.0
+	sb.content_margin_top = 3.0
 	sb.content_margin_right = 8.0
-	sb.content_margin_bottom = 5.0
+	sb.content_margin_bottom = 3.0
 	return sb

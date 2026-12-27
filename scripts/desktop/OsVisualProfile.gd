@@ -20,6 +20,7 @@ var settings_label: String
 var window_controls_side: String
 var window_button_icons: Dictionary
 var titlebar_bg: Color
+var prompt_color: Color
 var corner_radius: int
 var description: String
 
@@ -41,7 +42,7 @@ static func _static_init() -> void:
 				"maximize": "res://assets/icons/maximize.svg",
 				"close": "res://assets/icons/close.svg"
 			},
-			Color(0.165, 0.184, 0.22, 1), 6,
+			Color(0.165, 0.184, 0.22, 1), Color(0.161, 0.678, 0.51, 1), 6,
 			"Тёмная рабочая среда в духе Linux Mint/Cinnamon: нижняя панель слева, меню «Пуск», оранжевый акцент."
 		),
 		"windows": OsVisualProfile._make(
@@ -58,7 +59,7 @@ static func _static_init() -> void:
 				"maximize": "res://assets/icons/maximize.svg",
 				"close": "res://assets/icons/close.svg"
 			},
-			Color(0.125, 0.125, 0.133, 1), 8,
+			Color(0.125, 0.125, 0.133, 1), Color(0.247, 0.706, 0.98, 1), 8,
 			"Визуал Windows 11: синие обои, центрированная панель задач, кнопка «Пуск» с плиткой, синий акцент, PowerShell."
 		),
 		"macos": OsVisualProfile._make(
@@ -75,7 +76,7 @@ static func _static_init() -> void:
 				"maximize": "res://assets/icons/mac_maximize.svg",
 				"close": "res://assets/icons/mac_close.svg"
 			},
-			Color(0.215, 0.215, 0.227, 1), 10,
+			Color(0.215, 0.215, 0.227, 1), Color(0.161, 0.678, 0.51, 1), 10,
 			"Визуал macOS: верхняя строка меню, светофоры слева в заголовке окна, Dock внизу, тёплые обои, zsh."
 		),
 	}
@@ -86,7 +87,7 @@ static func _make(
 	p_border: Color, p_text: Color, p_text_muted: Color, p_taskbar_bg: Color,
 	p_taskbar_position: String, p_menu_label: String, p_menu_icon: String,
 	p_settings_label: String, p_controls_side: String, p_button_icons: Dictionary,
-	p_titlebar_bg: Color, p_corner_radius: int, p_description: String
+	p_titlebar_bg: Color, p_prompt_color: Color, p_corner_radius: int, p_description: String
 ) -> OsVisualProfile:
 	var p: OsVisualProfile = OsVisualProfile.new()
 	p.id = p_id
@@ -108,6 +109,7 @@ static func _make(
 	p.window_controls_side = p_controls_side
 	p.window_button_icons = p_button_icons
 	p.titlebar_bg = p_titlebar_bg
+	p.prompt_color = p_prompt_color
 	p.corner_radius = p_corner_radius
 	p.description = p_description
 	return p

@@ -1,10 +1,10 @@
 class_name TerminalApp
 extends Control
 
-const HIGHLIGHT_COLOR: String = "#f67400"
+var highlight_color: String = "#f67400"
 const ERROR_COLOR: String = "#dc2626"
 const OUTPUT_COLOR: String = "#e9eaf0"
-const INPUT_COLOR: String = "#4dad82"
+var input_color: String = "#4dad82"
 const SYSTEM_COLOR: String = "#8a91a1"
 
 const OUTPUT_NORMAL: int = 0
@@ -63,6 +63,10 @@ func _ready() -> void:
 	_update_prompt()
 	input_line.grab_focus()
 
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	visual_service.visual_profile_changed.connect(func(_id: String): _apply_os_visual())
+	_apply_os_visual()
+
 	mission_runtime.connect("step_changed", Callable(self, "_on_mission_step_changed"))
 	mission_runtime.connect("mission_completed", Callable(self, "_on_mission_completed"))
 	mission_runtime.connect("state_changed", Callable(self, "_on_mission_state_changed"))
@@ -71,6 +75,12 @@ func _ready() -> void:
 		active_mission_id = save_service.active_mission_id
 	_refresh_current_patterns()
 	_update_prompt()
+
+func _apply_os_visual() -> void:
+	var p: OsVisualProfile = OsVisualProfile.get_profile(_profile_id)
+	highlight_color = "#%02x%02x%02x" % [int(p.accent.r * 255), int(p.accent.g * 255), int(p.accent.b * 255)]
+	input_color = "#%02x%02x%02x" % [int(p.prompt_color.r * 255), int(p.prompt_color.g * 255), int(p.prompt_color.b * 255)]
+	_on_input_text_changed()
 
 func set_profile(profile_id: String) -> void:
 	_profile_id = profile_id
@@ -178,7 +188,7 @@ func _on_input_text_entered(text: String) -> void:
 		return
 
 	if mission_runtime.mission_id == "":
-		var pr: Dictionary = pseudo.handle(text)
+		var pr: Dictionary = pseudo.handle(text, _profile_id)
 		if pr.get("handled", false):
 			_handle_pseudo(pr)
 			_update_prompt()
@@ -198,7 +208,7 @@ func _on_input_text_entered(text: String) -> void:
 
 	var result: Dictionary = evaluator.evaluate(text, tokenizer, matcher, mission_runtime, _case_sensitive)
 	if not result.get("accepted", false) and text.strip_edges().split(" ")[0].to_lower() in MISSION_SAFE_FALLBACK:
-		var pr_fallback: Dictionary = pseudo.handle(text)
+		var pr_fallback: Dictionary = pseudo.handle(text, _profile_id)
 		if pr_fallback.get("handled", false):
 			_handle_pseudo(pr_fallback)
 			input_line.grab_focus()
@@ -283,7 +293,7 @@ func _build_highlight_bbcode(text: String, ranges: Array) -> String:
 		end = mini(end, text.length())
 		if start > last_end:
 			result += _escape_bbcode(text.substr(last_end, start - last_end))
-		result += "[color=%s]%s[/color]" % [HIGHLIGHT_COLOR, _escape_bbcode(text.substr(start, end - start))]
+		result += "[color=%s]%s[/color]" % [highlight_color, _escape_bbcode(text.substr(start, end - start))]
 		last_end = end
 
 	if last_end < text.length():
@@ -303,7 +313,7 @@ func _escape_bbcode(text: String) -> String:
 func _print_output(text: String, output_type: int = OUTPUT_NORMAL) -> void:
 	var color: String = OUTPUT_COLOR
 	if output_type == OUTPUT_INPUT:
-		color = INPUT_COLOR
+		color = input_color
 	elif output_type == OUTPUT_ERROR:
 		color = ERROR_COLOR
 	elif output_type == OUTPUT_SYSTEM:

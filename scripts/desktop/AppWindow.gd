@@ -131,8 +131,8 @@ func maximize() -> void:
 
 func maximize_area() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	global_position = Vector2(0, 28) if _top_bar else Vector2(0, 0)
-	size = Vector2(viewport_size.x, viewport_size.y - float(taskbar_height) - (28.0 if _top_bar else 0.0))
+	global_position = Vector2(0, 40) if _top_bar else Vector2(0, 0)
+	size = Vector2(viewport_size.x, viewport_size.y - float(taskbar_height) - (40.0 if _top_bar else 0.0))
 
 func bring_to_front() -> void:
 	var parent: Control = get_parent()
@@ -150,7 +150,7 @@ func add_content(node: Node) -> void:
 
 func clamp_to_screen() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var top_offset: float = 28.0 if _top_bar else 0.0
+	var top_offset: float = 40.0 if _top_bar else 0.0
 	var pos: Vector2 = global_position
 	pos.x = clamp(pos.x, 0.0, max(0.0, viewport_size.x - size.x))
 	pos.y = clamp(pos.y, top_offset, max(top_offset, viewport_size.y - size.y - float(taskbar_height)))

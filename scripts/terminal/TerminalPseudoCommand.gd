@@ -56,7 +56,7 @@ func _init() -> void:
 		}
 	}
 
-func handle(input: String) -> Dictionary:
+func handle(input: String, os_id: String = "linux") -> Dictionary:
 	var result: Dictionary = {
 		"handled": false,
 		"stdout": "",
@@ -73,6 +73,11 @@ func handle(input: String) -> Dictionary:
 		return result
 	var cmd: String = str(tokens[0])
 	var args: Array = tokens.slice(1)
+
+	if os_id != "linux":
+		var adapted: Dictionary = OsCommandAdapter.handle(cmd, args, os_id, self)
+		if not adapted.is_empty():
+			return adapted
 
 	match cmd:
 		"pwd":
@@ -199,7 +204,7 @@ func handle(input: String) -> Dictionary:
 		"clear":
 			return _ok("__CLEAR__\n")
 		"help":
-			return _ok("Built-in: pwd, ls, cd, tree, mkdir, touch, rm, rmdir, cat, echo, head, tail, grep, wc, nl, sort, find, stat, file, du, df, basename, dirname, realpath, which, whoami, id, groups, who, w, users, last, ps, free, nproc, lscpu, lsblk, lsmem, env, date, uname, hostname, uptime, ip, ss, ping, clear, help, history\nMission commands are matched per active scenario step.\n")
+			return _help(os_id)
 		"history":
 			return _ok("")
 
@@ -218,6 +223,17 @@ func handle(input: String) -> Dictionary:
 		return _ok(str(catalog[compound]))
 
 	return result
+
+func _help(os_id: String) -> Dictionary:
+	var header: String = ""
+	match os_id:
+		"windows":
+			header = "Windows PowerShell / CMD: Get-Location, Get-ChildItem, Set-Location, dir, type, ipconfig, tasklist, Get-Process, Get-Service, systeminfo, netstat, Test-NetConnection, cls, help, history\n"
+		"macos":
+			header = "macOS zsh: pwd, ls, cd, cat, sw_vers, diskutil, launchctl, ifconfig, system_profiler, vm_stat, mdfind, brew, csrutil, spctl, fdesetup, clear, help, history\n"
+		_:
+			header = "Linux Bash: pwd, ls, cd, tree, mkdir, touch, rm, cat, grep, wc, find, stat, ps, free, uname, ip, ss, ping, clear, help, history\n"
+	return _ok(header + "Mission commands are matched per active scenario step.\n")
 
 func _ok(stdout: String) -> Dictionary:
 	return {"handled": true, "stdout": stdout, "stderr": "", "exit_code": 0}

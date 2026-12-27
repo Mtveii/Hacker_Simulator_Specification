@@ -48,9 +48,9 @@ theme_override_constants/separation=8
 
 [node name="Header" type="Label" parent="AppLauncher/LauncherBox"]
 text="Меню приложений"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=16
 
+metadata/os_role = "text"
 [node name="Menu" type="VBoxContainer" parent="AppLauncher/LauncherBox"]
 unique_name_in_owner=true
 theme_override_constants/separation=4
@@ -100,9 +100,9 @@ custom_minimum_size=Vector2(18, 18)
 
 [node name="ClockLabel" type="Label" parent="Taskbar/TaskbarRow"]
 text="12:00"
-theme_override_colors/font_color=Color(0.541, 0.569, 0.612, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "muted"
 [node name="BtnSettings" type="Button" parent="Taskbar/TaskbarRow"]
 text="Настройки"
 icon=ExtResource("6_settings")

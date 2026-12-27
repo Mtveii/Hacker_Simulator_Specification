@@ -20,17 +20,17 @@ theme_override_constants/separation=16
 
 [node name="Title" type="Label" parent="VBox"]
 text="Настройки"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=20
 
+metadata/os_role = "text"
 [node name="ProfileBox" type="VBoxContainer" parent="VBox"]
 theme_override_constants/separation=8
 
 [node name="ProfileLabel" type="Label" parent="VBox/ProfileBox"]
 text="Профиль терминала:"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=14
 
+metadata/os_role = "text"
 [node name="ProfileSelect" type="OptionButton" parent="VBox/ProfileBox"]
 unique_name_in_owner=true
 custom_minimum_size=Vector2(220, 32)
@@ -45,9 +45,9 @@ theme_override_constants/separation=8
 
 [node name="VolumeLabel" type="Label" parent="VBox/VolumeBox"]
 text="Громкость:"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=14
 
+metadata/os_role = "text"
 [node name="VolumeSlider" type="HSlider" parent="VBox/VolumeBox"]
 unique_name_in_owner=true
 min_value=0.0
@@ -60,9 +60,9 @@ theme_override_constants/separation=8
 
 [node name="UiScaleLabel" type="Label" parent="VBox/UiScaleBox"]
 text="Масштаб UI (%):"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=14
 
+metadata/os_role = "text"
 [node name="UiScaleSlider" type="HSlider" parent="VBox/UiScaleBox"]
 unique_name_in_owner=true
 min_value=80.0

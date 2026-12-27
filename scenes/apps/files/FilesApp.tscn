@@ -22,9 +22,9 @@ custom_minimum_size=Vector2(250, 0)
 
 [node name="TreeLabel" type="Label" parent="HSplit/TreePanel"]
 text="Виртуальные файлы"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=16
 
+metadata/os_role = "text"
 [node name="FileTree" type="Tree" parent="HSplit/TreePanel"]
 unique_name_in_owner=true
 anchors_preset = 15
@@ -41,9 +41,9 @@ theme_override_constants/separation=6
 
 [node name="ViewPath" type="Label" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
-theme_override_colors/font_color=Color(0.541, 0.569, 0.612, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "muted"
 [node name="ViewContent" type="RichTextLabel" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
 anchors_preset = 15
@@ -54,5 +54,5 @@ grow_vertical=2
 size_flags_vertical=3
 bbcode_enabled=true
 custom_minimum_size=Vector2(0, 180)
-theme_override_colors/default_color = Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/normal_font_size = 13
+metadata/os_role = "text"

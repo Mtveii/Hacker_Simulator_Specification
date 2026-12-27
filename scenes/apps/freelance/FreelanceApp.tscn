@@ -22,9 +22,9 @@ custom_minimum_size=Vector2(280, 0)
 
 [node name="ListLabel" type="Label" parent="HSplit/ListPanel"]
 text="Заказы"
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=16
 
+metadata/os_role = "text"
 [node name="MissionsList" type="ItemList" parent="HSplit/ListPanel"]
 unique_name_in_owner=true
 anchors_preset = 15
@@ -54,49 +54,49 @@ theme_override_constants/separation=10
 [node name="CardTitle" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
 autowrap_mode=3
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=20
 
+metadata/os_role = "text"
 [node name="CardCategory" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
-theme_override_colors/font_color=Color(0.541, 0.569, 0.612, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "muted"
 [node name="CardDifficulty" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
-theme_override_colors/font_color=Color(0.541, 0.569, 0.612, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "muted"
 [node name="CardBrief" type="RichTextLabel" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
 bbcode_enabled=true
 custom_minimum_size=Vector2(0, 60)
-theme_override_colors/default_color = Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/normal_font_size = 13
 
+metadata/os_role = "text"
 [node name="CardClient" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
 autowrap_mode=3
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "text"
 [node name="CardGoal" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
 autowrap_mode=3
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "text"
 [node name="CardHint" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
 autowrap_mode=3
-theme_override_colors/font_color=Color(0.961, 0.62, 0.043, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "accent"
 [node name="CardProgress" type="Label" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 unique_name_in_owner=true
-theme_override_colors/font_color=Color(0.541, 0.569, 0.612, 1)
 theme_override_font_sizes/font_size=13
 
+metadata/os_role = "muted"
 [node name="BtnBox" type="HBoxContainer" parent="HSplit/CardPanel/ScrollContainer/CardContainer"]
 theme_override_constants/separation=8
 

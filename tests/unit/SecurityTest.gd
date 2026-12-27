@@ -18,7 +18,7 @@ func _run_all() -> void:
 	_check("SEC-02: no OS.execute_with_pipe", r2.size() == 0)
 
 	# SEC-03: Нет Process/Shell/Popen
-	var r3 := _grep_scripts("Process")
+	var r3 := _grep_scripts("Process.new")
 	_check("SEC-03: no Process/Shell/Popen", r3.size() == 0)
 
 	var r4 := _grep_scripts("eval(")

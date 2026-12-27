@@ -9,6 +9,7 @@ extends Control
 @onready var btn_apply_profile: Button = %BtnApplyProfile
 @onready var volume_slider: HSlider = %VolumeSlider
 @onready var ui_scale_slider: HSlider = %UiScaleSlider
+@onready var title_label: Label = $VBox/Title
 
 var _terminal_app: TerminalApp = null
 
@@ -26,11 +27,24 @@ func _ready() -> void:
 	volume_slider.value_changed.connect(_on_volume_changed)
 	ui_scale_slider.value_changed.connect(_on_ui_scale_changed)
 
+	visual_service.visual_profile_changed.connect(func(_id: String): _apply_os_labels())
+	_apply_os_labels()
+
 	volume_slider.value = float(save_service.settings.get("volume", 50.0))
 	ui_scale_slider.value = float(save_service.settings.get("ui_scale", 100.0))
 	btn_apply_profile.disabled = save_service.active_mission_id != ""
 	_on_volume_changed(volume_slider.value)
 	_on_ui_scale_changed(ui_scale_slider.value)
+
+func _apply_os_labels() -> void:
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	match p.id:
+		"windows":
+			title_label.text = "Параметры"
+		"macos":
+			title_label.text = "Системные настройки"
+		_:
+			title_label.text = "Настройки"
 
 func _on_apply_profile_pressed() -> void:
 	if save_service.active_mission_id != "":
