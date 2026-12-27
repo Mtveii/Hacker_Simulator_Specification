@@ -9,6 +9,8 @@ extends Control
 @onready var taskbar_row: HBoxContainer = %TaskbarRow
 @onready var clock_label: Label = $Taskbar/TaskbarRow/ClockLabel
 @onready var btn_settings: Button = $Taskbar/TaskbarRow/BtnSettings
+@onready var dock: PanelContainer = $Dock
+@onready var dock_row: HBoxContainer = $Dock/DockRow
 
 var taskbar_buttons: Dictionary = {}
 
@@ -80,6 +82,10 @@ func _apply_visual() -> void:
 			$Taskbar/TaskbarRow/Spacer.visible = true
 			launcher.position = Vector2(0, 0)
 	window_manager.set_taskbar_height(40 if p.taskbar_position == "top" else (48 if p.taskbar_position == "bottom_center" else 44))
+	dock.visible = p.taskbar_position == "top"
+	if dock.visible:
+		dock.add_theme_stylebox_override("panel", _make_bar_style(Color(0.92, 0.92, 0.94, 0.75)))
+	_restyle_taskbar_buttons()
 
 func _make_bar_style(bg: Color) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -102,14 +108,54 @@ func _on_settings_pressed() -> void:
 	window_manager.play_sfx("click")
 	window_manager.open_window("settings", "res://scenes/apps/settings/SettingsApp.tscn", "Настройки", Vector2(420, 360))
 
+func _icon_for_app(app_id: String) -> Texture2D:
+	var path: String = "res://assets/icons/%s.svg" % [app_id]
+	return load(path) if ResourceLoader.exists(path) else null
+
 func _on_window_opened(app_id: String, window: Object) -> void:
 	var btn: Button = Button.new()
 	btn.text = str(window.title)
-	btn.custom_minimum_size = Vector2(120, 32)
+	btn.icon = _icon_for_app(app_id)
+	btn.custom_minimum_size = Vector2(120, 28)
 	btn.pressed.connect(func(captured_id: String = app_id): _toggle_window(captured_id))
-	taskbar_row.add_child(btn)
 	taskbar_buttons[app_id] = btn
+	_style_taskbar_button(app_id)
+	_place_taskbar_button(app_id, btn)
 	_update_taskbar_button_style(app_id)
+
+func _place_taskbar_button(app_id: String, btn: Button) -> void:
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	if btn.get_parent() != null:
+		btn.get_parent().remove_child(btn)
+	if p.taskbar_position == "top":
+		dock_row.add_child(btn)
+	else:
+		var idx: int = btn_app_launcher.get_index() + 1
+		taskbar_row.add_child(btn)
+		taskbar_row.move_child(btn, idx)
+
+func _style_taskbar_button(app_id: String) -> void:
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	var btn: Button = taskbar_buttons[app_id]
+	var title: String = str(window_manager.get_app_window(app_id).title) if window_manager.is_window_open(app_id) else app_id
+	if p.taskbar_position == "top":
+		btn.text = ""
+		btn.custom_minimum_size = Vector2(48, 48)
+		btn.tooltip_text = title
+	elif p.taskbar_position == "bottom_center":
+		btn.text = ""
+		btn.custom_minimum_size = Vector2(44, 32)
+		btn.tooltip_text = title
+	else:
+		btn.text = title
+		btn.custom_minimum_size = Vector2(130, 28)
+		btn.tooltip_text = title
+
+func _restyle_taskbar_buttons() -> void:
+	for app_id in taskbar_buttons.keys():
+		_style_taskbar_button(app_id)
+		_place_taskbar_button(app_id, taskbar_buttons[app_id])
+		_update_taskbar_button_style(app_id)
 
 func _on_window_closed(app_id: String) -> void:
 	if taskbar_buttons.has(app_id):
@@ -137,10 +183,20 @@ func _update_taskbar_button_style(app_id: String) -> void:
 	if not taskbar_buttons.has(app_id):
 		return
 	var btn: Button = taskbar_buttons[app_id]
-	if window_manager.is_focused(app_id):
-		btn.add_theme_color_override("font_color", Color(0.961, 0.62, 0.043, 1))
-	else:
-		btn.add_theme_color_override("font_color", Color(0.914, 0.918, 0.933, 1))
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	var active: bool = window_manager.is_focused(app_id)
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = p.accent if active else p.surface_light
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
+	sb.content_margin_left = 6.0
+	sb.content_margin_right = 6.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_bottom = 2.0
+	btn.add_theme_stylebox_override("normal", sb)
+	btn.add_theme_color_override("font_color", p.text if active or p.taskbar_position == "top" else p.text_muted)
 
 func _save_mission_state() -> void:
 	if save_service.active_mission_id != "":

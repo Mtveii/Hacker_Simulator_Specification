@@ -56,13 +56,20 @@ func _apply_os_visual() -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	_top_bar = p.taskbar_position == "top"
 	btn_minimize.icon = load(p.window_button_icons["minimize"])
-	btn_maximize.icon = load(p.window_button_icons["maximize"])
+	btn_maximize.icon = load(p.window_button_icons["restore"] if _state == "maximized" else p.window_button_icons["maximize"])
 	btn_close.icon = load(p.window_button_icons["close"])
+	var btn_size: Vector2 = Vector2(20, 20) if p.id == "macos" else (Vector2(46, 32) if p.id == "windows" else Vector2(32, 24))
+	btn_minimize.custom_minimum_size = btn_size
+	btn_maximize.custom_minimum_size = btn_size
+	btn_close.custom_minimum_size = btn_size
+	var close_hover: StyleBoxFlat = StyleBoxFlat.new()
+	close_hover.bg_color = Color(0.769, 0.169, 0.11, 1) if p.id == "windows" else Color(0.86, 0.25, 0.25, 0.85)
+	btn_close.add_theme_stylebox_override("hover", close_hover)
 	var titlebar: HBoxContainer = %Titlebar
 	if p.window_controls_side == "left":
 		titlebar.move_child(btn_close, 0)
-		titlebar.move_child(btn_maximize, 0)
-		titlebar.move_child(btn_minimize, 0)
+		titlebar.move_child(btn_minimize, 1)
+		titlebar.move_child(btn_maximize, 2)
 		titlebar.move_child(title_icon, 3)
 		titlebar.move_child(title_label, 4)
 	else:
@@ -116,6 +123,7 @@ func restore() -> void:
 	if _state == "normal":
 		return
 	_state = "normal"
+	_apply_os_visual()
 	visible = true
 	if _normal_rect.has_area():
 		global_position = _normal_rect.position
@@ -128,6 +136,7 @@ func maximize() -> void:
 	_state = "maximized"
 	_normal_rect = Rect2(global_position, size)
 	maximize_area()
+	_apply_os_visual()
 
 func maximize_area() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size

@@ -40,6 +40,7 @@ static func _static_init() -> void:
 			{
 				"minimize": "res://assets/icons/minimize.svg",
 				"maximize": "res://assets/icons/maximize.svg",
+				"restore": "res://assets/icons/restore.svg",
 				"close": "res://assets/icons/close.svg"
 			},
 			Color(0.165, 0.184, 0.22, 1), Color(0.161, 0.678, 0.51, 1), 6,
@@ -55,9 +56,10 @@ static func _static_init() -> void:
 			"bottom_center", "Пуск", "res://assets/icons/win_start.svg", "Параметры",
 			"right",
 			{
-				"minimize": "res://assets/icons/minimize.svg",
-				"maximize": "res://assets/icons/maximize.svg",
-				"close": "res://assets/icons/close.svg"
+				"minimize": "res://assets/icons/win_minimize.svg",
+				"maximize": "res://assets/icons/win_maximize.svg",
+				"restore": "res://assets/icons/restore.svg",
+				"close": "res://assets/icons/win_close.svg"
 			},
 			Color(0.125, 0.125, 0.133, 1), Color(0.247, 0.706, 0.98, 1), 8,
 			"Визуал Windows 11: синие обои, центрированная панель задач, кнопка «Пуск» с плиткой, синий акцент, PowerShell."
@@ -74,6 +76,7 @@ static func _static_init() -> void:
 			{
 				"minimize": "res://assets/icons/mac_minimize.svg",
 				"maximize": "res://assets/icons/mac_maximize.svg",
+				"restore": "res://assets/icons/mac_restore.svg",
 				"close": "res://assets/icons/mac_close.svg"
 			},
 			Color(0.215, 0.215, 0.227, 1), Color(0.161, 0.678, 0.51, 1), 10,
