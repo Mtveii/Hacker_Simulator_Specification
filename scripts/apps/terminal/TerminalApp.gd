@@ -78,7 +78,7 @@ func _ready() -> void:
 
 func _apply_os_visual() -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(_profile_id)
-	highlight_color = "#%02x%02x%02x" % [int(p.accent.r * 255), int(p.accent.g * 255), int(p.accent.b * 255)]
+	highlight_color = "#%02x%02x%02x" % [int(p.highlight_color.r * 255), int(p.highlight_color.g * 255), int(p.highlight_color.b * 255)]
 	input_color = "#%02x%02x%02x" % [int(p.prompt_color.r * 255), int(p.prompt_color.g * 255), int(p.prompt_color.b * 255)]
 	_on_input_text_changed()
 

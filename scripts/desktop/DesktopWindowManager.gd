@@ -105,6 +105,9 @@ func open_window(app_id: String, content_scene_path: String, title: String, min_
 	window.connect("closed", Callable(self, "_on_window_closed"))
 	window.connect("focused", Callable(self, "_on_window_focus_request"))
 
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	var save_service: SaveService = get_node("/root/SaveService")
+	DesktopEffects.play_open(window, OsVisualProfile.get_profile(visual_service.current_profile_id), bool(save_service.settings.get("animations", true)))
 	play_sfx("window_open")
 	window_opened.emit(app_id, window)
 
@@ -145,6 +148,9 @@ func minimize_window(app_id: String) -> void:
 	if not windows.has(app_id):
 		return
 	var window: AppWindow = windows[app_id]
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	var save_service: SaveService = get_node("/root/SaveService")
+	DesktopEffects.play_minimize(window, OsVisualProfile.get_profile(visual_service.current_profile_id), bool(save_service.settings.get("animations", true)))
 	window.minimize()
 	if focused_app_id == app_id:
 		focused_app_id = ""

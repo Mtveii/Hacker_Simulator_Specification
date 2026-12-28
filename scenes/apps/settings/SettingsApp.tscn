@@ -4,69 +4,143 @@
 
 [node name="SettingsApp" type="Control"]
 anchors_preset = 15
-anchor_right=1.0
-anchor_bottom=1.0
-grow_horizontal=2
-grow_vertical=2
-script=ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+custom_minimum_size = Vector2(760, 520)
+script = ExtResource("1")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="Shell" type="VBoxContainer" parent="."]
 anchors_preset = 15
-anchor_right=1.0
-anchor_bottom=1.0
-grow_horizontal=2
-grow_vertical=2
-theme_override_constants/separation=16
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="VBox"]
-text="Настройки"
-theme_override_font_sizes/font_size=20
+[node name="Header" type="PanelContainer" parent="Shell"]
+custom_minimum_size = Vector2(0, 56)
+theme_override_constants/separation = 0
 
-metadata/os_role = "text"
-[node name="ProfileBox" type="VBoxContainer" parent="VBox"]
-theme_override_constants/separation=8
+[node name="HeaderRow" type="HBoxContainer" parent="Shell/Header"]
+theme_override_constants/separation = 12
 
-[node name="ProfileLabel" type="Label" parent="VBox/ProfileBox"]
-text="Профиль терминала:"
-theme_override_font_sizes/font_size=14
-
-metadata/os_role = "text"
-[node name="ProfileSelect" type="OptionButton" parent="VBox/ProfileBox"]
-unique_name_in_owner=true
-custom_minimum_size=Vector2(220, 32)
-
-[node name="BtnApplyProfile" type="Button" parent="VBox/ProfileBox"]
-unique_name_in_owner=true
-text="Применить"
-custom_minimum_size=Vector2(120, 32)
-
-[node name="VolumeBox" type="VBoxContainer" parent="VBox"]
-theme_override_constants/separation=8
-
-[node name="VolumeLabel" type="Label" parent="VBox/VolumeBox"]
-text="Громкость:"
-theme_override_font_sizes/font_size=14
+[node name="Title" type="Label" parent="Shell/Header/HeaderRow"]
+text = "Настройки системы"
+theme_override_font_sizes/font_size = 22
 
 metadata/os_role = "text"
-[node name="VolumeSlider" type="HSlider" parent="VBox/VolumeBox"]
-unique_name_in_owner=true
-min_value=0.0
-max_value=100.0
-value=50.0
-custom_minimum_size=Vector2(220, 24)
+[node name="HeaderSpacer" type="Control" parent="Shell/Header/HeaderRow"]
+size_flags_horizontal = 3
 
-[node name="UiScaleBox" type="VBoxContainer" parent="VBox"]
-theme_override_constants/separation=8
+[node name="Body" type="HBoxContainer" parent="Shell"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
 
-[node name="UiScaleLabel" type="Label" parent="VBox/UiScaleBox"]
-text="Масштаб UI (%):"
-theme_override_font_sizes/font_size=14
+[node name="Sidebar" type="PanelContainer" parent="Shell/Body"]
+custom_minimum_size = Vector2(210, 0)
+size_flags_vertical = 3
+
+[node name="SidebarBox" type="VBoxContainer" parent="Shell/Body/Sidebar"]
+theme_override_constants/separation = 6
+
+[node name="Items" type="VBoxContainer" parent="Shell/Body/Sidebar/SidebarBox"]
+theme_override_constants/separation = 4
+
+[node name="Content" type="PanelContainer" parent="Shell/Body"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Shell/Body/Content"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="Sections" type="VBoxContainer" parent="Shell/Body/Content/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="Appearance" type="VBoxContainer" parent="Shell/Body/Content/Scroll/Sections"]
+theme_override_constants/separation = 10
+
+[node name="AppearanceTitle" type="Label" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+text = "Оформление системы"
+theme_override_font_sizes/font_size = 17
 
 metadata/os_role = "text"
-[node name="UiScaleSlider" type="HSlider" parent="VBox/UiScaleBox"]
-unique_name_in_owner=true
-min_value=80.0
-max_value=150.0
-value=100.0
-step=10.0
-custom_minimum_size=Vector2(220, 24)
+[node name="ProfileLabel" type="Label" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+text = "Операционная система:"
+theme_override_font_sizes/font_size = 14
+
+metadata/os_role = "text"
+[node name="ProfileSelect" type="OptionButton" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 34)
+
+[node name="ProfileDesc" type="Label" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 12
+
+metadata/os_role = "muted"
+[node name="BtnApplyProfile" type="Button" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+unique_name_in_owner = true
+text = "Применить"
+custom_minimum_size = Vector2(160, 36)
+
+[node name="WallpaperLabel" type="Label" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+text = "Обои:"
+theme_override_font_sizes/font_size = 14
+
+metadata/os_role = "text"
+[node name="WallpaperSelect" type="OptionButton" parent="Shell/Body/Content/Scroll/Sections/Appearance"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 34)
+
+[node name="Effects" type="VBoxContainer" parent="Shell/Body/Content/Scroll/Sections"]
+theme_override_constants/separation = 10
+
+[node name="EffectsTitle" type="Label" parent="Shell/Body/Content/Scroll/Sections/Effects"]
+text = "Эффекты и анимации"
+theme_override_font_sizes/font_size = 17
+
+metadata/os_role = "text"
+[node name="AnimationCheck" type="CheckButton" parent="Shell/Body/Content/Scroll/Sections/Effects"]
+unique_name_in_owner = true
+text = "Анимации окон и меню"
+custom_minimum_size = Vector2(320, 32)
+
+[node name="Audio" type="VBoxContainer" parent="Shell/Body/Content/Scroll/Sections"]
+theme_override_constants/separation = 10
+
+[node name="AudioTitle" type="Label" parent="Shell/Body/Content/Scroll/Sections/Audio"]
+text = "Звук и интерфейс"
+theme_override_font_sizes/font_size = 17
+
+metadata/os_role = "text"
+[node name="VolumeLabel" type="Label" parent="Shell/Body/Content/Scroll/Sections/Audio"]
+text = "Громкость:"
+theme_override_font_sizes/font_size = 14
+
+metadata/os_role = "text"
+[node name="VolumeSlider" type="HSlider" parent="Shell/Body/Content/Scroll/Sections/Audio"]
+unique_name_in_owner = true
+min_value = 0.0
+max_value = 100.0
+value = 50.0
+custom_minimum_size = Vector2(320, 24)
+
+[node name="UiScaleLabel" type="Label" parent="Shell/Body/Content/Scroll/Sections/Audio"]
+text = "Масштаб UI (%):"
+theme_override_font_sizes/font_size = 14
+
+metadata/os_role = "text"
+[node name="UiScaleSlider" type="HSlider" parent="Shell/Body/Content/Scroll/Sections/Audio"]
+unique_name_in_owner = true
+min_value = 80.0
+max_value = 150.0
+value = 100.0
+step = 10.0
+custom_minimum_size = Vector2(320, 24)

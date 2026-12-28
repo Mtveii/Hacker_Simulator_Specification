@@ -60,7 +60,7 @@ func _run_all() -> void:
 		visual.apply(os_id)
 		await get_tree().process_frame
 		seen_launcher_headers.append(str(launcher.get_node("LauncherBox/Header").text))
-		seen_settings_titles.append(str(settings.get_node("VBox/Title").text))
+		seen_settings_titles.append(str(settings.get_node("Shell/Header/HeaderRow/Title").text))
 		var tscn: PackedScene = load("res://scenes/windows/AppWindow.tscn")
 		var win: AppWindow = tscn.instantiate()
 		get_tree().root.add_child(win)

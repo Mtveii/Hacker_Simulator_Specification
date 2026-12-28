@@ -83,6 +83,7 @@ func _apply_visual() -> void:
 			launcher.position = Vector2(0, 0)
 	window_manager.set_taskbar_height(40 if p.taskbar_position == "top" else (48 if p.taskbar_position == "bottom_center" else 44))
 	dock.visible = p.taskbar_position == "top"
+	dock.set_meta("magnification", p.magnification)
 	if dock.visible:
 		dock.add_theme_stylebox_override("panel", _make_bar_style(Color(0.92, 0.92, 0.94, 0.75)))
 	_restyle_taskbar_buttons()

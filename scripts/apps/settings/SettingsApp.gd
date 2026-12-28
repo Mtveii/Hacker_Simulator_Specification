@@ -6,10 +6,16 @@ extends Control
 @onready var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
 
 @onready var profile_select: OptionButton = %ProfileSelect
+@onready var profile_desc: Label = $Shell/Body/Content/Scroll/Sections/Appearance/ProfileDesc
 @onready var btn_apply_profile: Button = %BtnApplyProfile
+@onready var wallpaper_select: OptionButton = %WallpaperSelect
+@onready var animation_check: CheckButton = %AnimationCheck
 @onready var volume_slider: HSlider = %VolumeSlider
 @onready var ui_scale_slider: HSlider = %UiScaleSlider
-@onready var title_label: Label = $VBox/Title
+@onready var title_label: Label = $Shell/Header/HeaderRow/Title
+@onready var sidebar_items: VBoxContainer = $Shell/Body/Sidebar/SidebarBox/Items
+@onready var sidebar_panel: PanelContainer = $Shell/Body/Sidebar
+@onready var header_panel: PanelContainer = $Shell/Header
 
 var _terminal_app: TerminalApp = null
 
@@ -17,34 +23,53 @@ func _ready() -> void:
 	profile_select.add_item("Linux Mint / Cinnamon (Bash)", 0)
 	profile_select.add_item("Windows 11 (PowerShell)", 1)
 	profile_select.add_item("macOS Sonoma (zsh)", 2)
+	wallpaper_select.add_item("По умолчанию", 0)
+	wallpaper_select.add_item("Альтернативные (Linux)", 1)
 	profile_select.select(0)
-	if save_service.terminal_profile == "windows":
-		profile_select.select(1)
-	elif save_service.terminal_profile == "macos":
-		profile_select.select(2)
+	match save_service.terminal_profile:
+		"windows": profile_select.select(1)
+		"macos": profile_select.select(2)
 
 	btn_apply_profile.pressed.connect(_on_apply_profile_pressed)
+	wallpaper_select.item_selected.connect(_on_wallpaper_changed)
+	animation_check.toggled.connect(_on_animation_toggled)
 	volume_slider.value_changed.connect(_on_volume_changed)
 	ui_scale_slider.value_changed.connect(_on_ui_scale_changed)
 
-	visual_service.visual_profile_changed.connect(func(_id: String): _apply_os_labels())
-	_apply_os_labels()
+	visual_service.visual_profile_changed.connect(func(_id: String): _apply_os_visual())
+	_apply_os_visual()
 
 	volume_slider.value = float(save_service.settings.get("volume", 50.0))
 	ui_scale_slider.value = float(save_service.settings.get("ui_scale", 100.0))
+	animation_check.button_pressed = bool(save_service.settings.get("animations", true))
+	wallpaper_select.select(1 if save_service.settings.get("wallpaper_variant", "default") == "alternate" else 0)
 	btn_apply_profile.disabled = save_service.active_mission_id != ""
 	_on_volume_changed(volume_slider.value)
 	_on_ui_scale_changed(ui_scale_slider.value)
 
-func _apply_os_labels() -> void:
+func _apply_os_visual() -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
-	match p.id:
-		"windows":
-			title_label.text = "Параметры"
-		"macos":
-			title_label.text = "Системные настройки"
-		_:
-			title_label.text = "Настройки"
+	title_label.text = p.settings_title
+	profile_desc.text = p.description
+	for child in sidebar_items.get_children():
+		child.queue_free()
+	var accent_btn: Button = null
+	for label_text in p.sidebar_items:
+		var btn: Button = Button.new()
+		btn.text = label_text.strip_edges()
+		btn.flat = true
+		btn.custom_minimum_size = Vector2(180, 36)
+		sidebar_items.add_child(btn)
+		if accent_btn == null:
+			accent_btn = btn
+	if accent_btn != null:
+		accent_btn.add_theme_color_override("font_color", p.accent)
+	var sb_side: StyleBoxFlat = StyleBoxFlat.new()
+	sb_side.bg_color = p.surface_light
+	sidebar_panel.add_theme_stylebox_override("panel", sb_side)
+	var sb_head: StyleBoxFlat = StyleBoxFlat.new()
+	sb_head.bg_color = p.titlebar_bg
+	header_panel.add_theme_stylebox_override("panel", sb_head)
 
 func _on_apply_profile_pressed() -> void:
 	if save_service.active_mission_id != "":
@@ -61,6 +86,16 @@ func _on_apply_profile_pressed() -> void:
 	if _terminal_app != null:
 		_terminal_app.set_profile(profile_id)
 	window_manager.play_sfx("click")
+
+func _on_wallpaper_changed(_index: int) -> void:
+	var variant: String = "alternate" if wallpaper_select.selected == 1 else "default"
+	save_service.settings["wallpaper_variant"] = variant
+	visual_service.apply(visual_service.current_profile_id, variant)
+	_save()
+
+func _on_animation_toggled(enabled: bool) -> void:
+	save_service.settings["animations"] = enabled
+	_save()
 
 func _on_volume_changed(value: float) -> void:
 	save_service.settings["volume"] = value
