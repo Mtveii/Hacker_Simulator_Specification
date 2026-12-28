@@ -108,6 +108,10 @@ godot --headless --path . -s res://tests/TestRunner.gd
 godot --headless --path . -s res://tests/unit/TokenizerTest.gd
 ```
 
+## Рабочий процесс
+
+После каждого значительного изменения все изменения коммитятся в ветку `main`; перед коммитом запускается `godot --headless --path . -s res://tests/TestRunner.gd` (тесты должны проходить).
+
 ## Лицензия
 
 Шрифты DejaVu — по лицензии Bitstream Vera / DejaVu (`assets/fonts/LICENSE-DejaVu.txt`). Остальное — исходный код проекта.
