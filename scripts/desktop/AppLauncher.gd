@@ -17,7 +17,8 @@ var app_list: Array[Dictionary] = [
 ]
 
 var _search: LineEdit = null
-var _footer: Label = null
+var _apps_host: Control = null
+var _footer: HBoxContainer = null
 
 func _ready() -> void:
 	visible = false
@@ -25,88 +26,107 @@ func _ready() -> void:
 	_build_menu()
 
 func _build_menu() -> void:
+	for child in menu_box.get_children():
+		if child.get_meta("dynamic", false):
+			child.queue_free()
 	var menu: VBoxContainer = %Menu
 	for child in menu.get_children():
 		child.queue_free()
-	if _search != null and is_instance_valid(_search):
-		_search.queue_free()
-	if _footer != null and is_instance_valid(_footer):
-		_footer.queue_free()
-	var os_id: String = visual_service.current_profile_id
-	var p: OsVisualProfile = OsVisualProfile.get_profile(os_id)
-	match os_id:
-		"windows":
-			header_label.text = "Пуск"
-			close_button.text = "Закрыть"
-			custom_minimum_size = Vector2(360, 420)
-			size = Vector2(360, 420)
-			position = Vector2(780, 0)
-		"macos":
-			header_label.text = "Приложения"
-			close_button.text = "Готово"
-			custom_minimum_size = Vector2(380, 360)
-			size = Vector2(380, 360)
-			position = Vector2(0, 40)
-		_:
-			header_label.text = "Меню приложений"
-			close_button.text = "Закрыть"
-			custom_minimum_size = Vector2(300, 400)
-			size = Vector2(300, 400)
-			position = Vector2(0, 0)
+
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	custom_minimum_size = p.menu_window_size
+	size = p.menu_window_size
 	add_theme_stylebox_override("panel", _menu_box(p))
 
 	_search = LineEdit.new()
-	_search.placeholder_text = "Поиск приложений..."
-	_search.custom_minimum_size = Vector2(0, 32)
+	_search.placeholder_text = "Поиск приложений, параметров и документов" if p.id == "windows" else "Поиск приложений..."
+	_search.custom_minimum_size = Vector2(0, 36)
+	_search.set_meta("dynamic", true)
 	menu_box.add_child(_search)
 	menu_box.move_child(_search, menu.get_index())
 	_search.text_changed.connect(func(_t: String): _rebuild_apps())
 
-	var host: Control = menu
-	if os_id == "windows" or os_id == "macos":
+	if p.id == "windows":
+		header_label.text = "Закреплённые"
+		close_button.visible = false
+		var all_btn: Button = Button.new()
+		all_btn.text = "Все приложения  ›"
+		all_btn.flat = true
+		all_btn.pressed.connect(func(): _search.text = "")
+		all_btn.set_meta("dynamic", true)
+		menu_box.add_child(all_btn)
+		var rec_label: Label = Label.new()
+		rec_label.text = "Рекомендации"
+		rec_label.add_theme_font_size_override("font_size", 15)
+		rec_label.set_meta("dynamic", true)
+		menu_box.add_child(rec_label)
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = 2 if os_id == "windows" else 3
-		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 8)
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 10)
 		menu.add_child(grid)
-		host = grid
-	_rebuild_apps(host)
+		_apps_host = grid
+		_footer = HBoxContainer.new()
+		var user: Button = Button.new()
+		user.text = "  player"
+		user.flat = true
+		var power: Button = Button.new()
+		power.text = "⏻"
+		power.flat = true
+		var spacer: Control = Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_footer.add_child(user)
+		_footer.add_child(spacer)
+		_footer.add_child(power)
+		_footer.set_meta("dynamic", true)
+		menu_box.add_child(_footer)
+	elif p.id == "macos":
+		header_label.text = "Приложения"
+		close_button.visible = true
+		close_button.text = "Готово"
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 14)
+		grid.add_theme_constant_override("v_separation", 14)
+		menu.add_child(grid)
+		_apps_host = grid
+	else:
+		header_label.text = "Меню приложений"
+		close_button.visible = true
+		close_button.text = "Закрыть"
+		_apps_host = menu
 
-	_footer = Label.new()
-	_footer.text = "player@workstation   ⏻ Завершить сеанс" if os_id != "macos" else "Профиль: player   ⏻ Завершить сеанс"
-	_footer.add_theme_font_size_override("font_size", 12)
-	menu_box.add_child(_footer)
+	_rebuild_apps()
 
-func _rebuild_apps(host: Control = null) -> void:
-	var menu: VBoxContainer = %Menu
-	if host == null:
-		for child in menu.get_children():
-			if child is Button:
-				child.queue_free()
-		for grid in menu.get_children():
-			if grid is GridContainer:
-				for b in grid.get_children():
-					b.queue_free()
-		host = menu
-		var grids: Array = menu.get_children().filter(func(c): return c is GridContainer)
-		if not grids.is_empty():
-			host = grids[0]
-	var os_id: String = visual_service.current_profile_id
+func _app_icon(app_id: String) -> Texture2D:
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	var path: String = p.icon_dir + "/" + app_id + ".svg"
+	return load(path) if ResourceLoader.exists(path) else null
+
+func _rebuild_apps() -> void:
+	if _apps_host == null:
+		return
+	for child in _apps_host.get_children():
+		child.queue_free()
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	var query: String = _search.text.strip_edges().to_lower() if _search != null else ""
 	for app in app_list:
 		if query != "" and not (query in str(app["title"]).to_lower() or query in str(app["id"]).to_lower()):
 			continue
 		var btn: Button = Button.new()
-		btn.text = app["title"]
-		var icon_path: String = "res://assets/icons/%s.svg" % [app["id"]]
-		if ResourceLoader.exists(icon_path):
-			btn.icon = load(icon_path)
-		if os_id == "linux":
-			btn.custom_minimum_size = Vector2(220, 38)
+		btn.text = ""
+		btn.tooltip_text = str(app["title"])
+		btn.icon = _app_icon(str(app["id"]))
+		btn.flat = true
+		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		if p.id == "linux":
+			btn.custom_minimum_size = Vector2(56, 48)
+		elif p.id == "windows":
+			btn.custom_minimum_size = Vector2(76, 72)
 		else:
-			btn.custom_minimum_size = Vector2(96, 72)
+			btn.custom_minimum_size = Vector2(84, 88)
 		btn.pressed.connect(func(app_id: String = app["id"], scene: String = app["scene"]): _open_app(app_id, scene))
-		host.add_child(btn)
+		_apps_host.add_child(btn)
 
 func _menu_box(p: OsVisualProfile) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -120,12 +140,12 @@ func _menu_box(p: OsVisualProfile) -> StyleBoxFlat:
 	sb.corner_radius_top_right = p.corner_radius
 	sb.corner_radius_bottom_left = p.corner_radius
 	sb.corner_radius_bottom_right = p.corner_radius
-	sb.shadow_size = 6
-	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.content_margin_left = 10.0
-	sb.content_margin_top = 10.0
-	sb.content_margin_right = 10.0
-	sb.content_margin_bottom = 10.0
+	sb.shadow_size = 8
+	sb.shadow_color = Color(0, 0, 0, 0.4)
+	sb.content_margin_left = 14.0
+	sb.content_margin_top = 14.0
+	sb.content_margin_right = 14.0
+	sb.content_margin_bottom = 14.0
 	return sb
 
 func _get_title(app_id: String) -> String:
@@ -135,8 +155,7 @@ func _get_title(app_id: String) -> String:
 	return app_id
 
 func _open_app(app_id: String, scene_path: String) -> void:
-	var title: String = _get_title(app_id)
-	window_manager.open_window(app_id, scene_path, title)
+	window_manager.open_window(app_id, scene_path, _get_title(app_id))
 	window_manager.play_sfx("click")
 	hide()
 

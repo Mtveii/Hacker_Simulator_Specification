@@ -13,14 +13,11 @@ var focused_app_id: String = ""
 
 const WINDOWS_CONTAINER_PATH: NodePath = NodePath("/root/Desktop/WindowsContainer")
 const APP_WINDOW_SCENE: String = "res://scenes/windows/AppWindow.tscn"
-const APP_ICONS: Dictionary = {
-	"terminal": "res://assets/icons/terminal.svg",
-	"freelance": "res://assets/icons/freelance.svg",
-	"browser": "res://assets/icons/browser.svg",
-	"mail": "res://assets/icons/mail.svg",
-	"files": "res://assets/icons/files.svg",
-	"settings": "res://assets/icons/settings.svg",
-}
+func app_icon_path(app_id: String) -> String:
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	var path: String = p.icon_dir + "/" + app_id + ".svg"
+	return path if ResourceLoader.exists(path) else "res://assets/icons/%s.svg" % [app_id]
 const SFX: Dictionary = {
 	"window_open": "res://assets/audio/window_open.wav",
 	"window_close": "res://assets/audio/window_close.wav",
@@ -93,8 +90,7 @@ func open_window(app_id: String, content_scene_path: String, title: String, min_
 	window.size = default_size
 	container.add_child(window)
 	window.clamp_to_screen()
-	if APP_ICONS.has(app_id):
-		window.set_title_icon(load(APP_ICONS[app_id]))
+	window.set_title_icon(load(app_icon_path(app_id)))
 	window.add_content(content_scene.instantiate())
 	window.bring_to_front()
 

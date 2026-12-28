@@ -41,11 +41,25 @@ func _apply_visual() -> void:
 	var launcher: PanelContainer = %AppLauncher
 	btn_app_launcher.text = p.menu_label
 	btn_app_launcher.icon = load(p.menu_icon)
-	btn_settings.text = p.settings_label
+	btn_settings.text = "" if p.id == "macos" else p.settings_label
+	btn_settings.icon = load("res://assets/icons/mac_settings.svg" if p.id == "macos" else ("res://assets/icons/win_settings.svg" if p.id == "windows" else "res://assets/icons/settings.svg"))
+	btn_settings.tooltip_text = p.settings_label
+	btn_app_launcher.tooltip_text = "Меню приложений" if p.id == "linux" else "Пуск"
 	taskbar.add_theme_stylebox_override("panel", _make_bar_style(p.taskbar_bg))
+	btn_app_launcher.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	btn_settings.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	var btn_h: int = 18 if p.taskbar_position == "top" else 24
-	btn_app_launcher.custom_minimum_size = Vector2(90, btn_h)
-	btn_settings.custom_minimum_size = Vector2(110, btn_h)
+	btn_app_launcher.custom_minimum_size = Vector2(84, btn_h)
+	btn_settings.custom_minimum_size = Vector2(84, btn_h)
+	var vp: Vector2 = get_viewport_rect().size
+	var menu_size: Vector2 = p.menu_window_size
+	match p.menu_placement:
+		"bottom_center":
+			launcher.position = Vector2((vp.x - menu_size.x) / 2.0, vp.y - 48.0 - menu_size.y)
+		"center":
+			launcher.position = Vector2((vp.x - menu_size.x) / 2.0, (vp.y - menu_size.y) / 2.0)
+		_:
+			launcher.position = Vector2(0, vp.y - 44.0 - menu_size.y)
 	match p.taskbar_position:
 		"top":
 			taskbar.custom_minimum_size = Vector2(0, 40)
@@ -58,7 +72,6 @@ func _apply_visual() -> void:
 			$Taskbar/TaskbarRow/LeftPad.visible = false
 			$Taskbar/TaskbarRow/RightPad.visible = false
 			$Taskbar/TaskbarRow/Spacer.visible = true
-			launcher.position = Vector2(0, 40)
 		"bottom_center":
 			taskbar.custom_minimum_size = Vector2(0, 48)
 			taskbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -69,7 +82,6 @@ func _apply_visual() -> void:
 			$Taskbar/TaskbarRow/LeftPad.visible = true
 			$Taskbar/TaskbarRow/RightPad.visible = true
 			$Taskbar/TaskbarRow/Spacer.visible = false
-			launcher.position = Vector2(0, 0)
 		_:
 			taskbar.custom_minimum_size = Vector2(0, 44)
 			taskbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -80,13 +92,34 @@ func _apply_visual() -> void:
 			$Taskbar/TaskbarRow/LeftPad.visible = false
 			$Taskbar/TaskbarRow/RightPad.visible = false
 			$Taskbar/TaskbarRow/Spacer.visible = true
-			launcher.position = Vector2(0, 0)
 	window_manager.set_taskbar_height(40 if p.taskbar_position == "top" else (48 if p.taskbar_position == "bottom_center" else 44))
 	dock.visible = p.taskbar_position == "top"
 	dock.set_meta("magnification", p.magnification)
+	dock.set_meta("magnify_scale", 1.35 if p.magnification else 1.0)
 	if dock.visible:
-		dock.add_theme_stylebox_override("panel", _make_bar_style(Color(0.92, 0.92, 0.94, 0.75)))
+		var dock_style: StyleBoxFlat = _make_bar_style(Color(0.92, 0.92, 0.94, 0.72))
+		dock_style.corner_radius_top_left = 18
+		dock_style.corner_radius_top_right = 18
+		dock_style.corner_radius_bottom_left = 18
+		dock_style.corner_radius_bottom_right = 18
+		dock_style.content_margin_left = 10.0
+		dock_style.content_margin_right = 10.0
+		dock_style.content_margin_top = 6.0
+		dock_style.content_margin_bottom = 6.0
+		dock.add_theme_stylebox_override("panel", dock_style)
+		btn_settings.custom_minimum_size = Vector2(0, 0)
 	_restyle_taskbar_buttons()
+
+func _wire_dock_magnification(btn: Button) -> void:
+	if not dock.get_meta("magnification", false):
+		return
+	var scale_to: float = float(dock.get_meta("magnify_scale", 1.35))
+	btn.mouse_entered.connect(func():
+		var tw: Tween = btn.create_tween()
+		tw.tween_property(btn, "scale", Vector2(scale_to, scale_to), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	btn.mouse_exited.connect(func():
+		var tw: Tween = btn.create_tween()
+		tw.tween_property(btn, "scale", Vector2(1, 1), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT))
 
 func _make_bar_style(bg: Color) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -110,8 +143,7 @@ func _on_settings_pressed() -> void:
 	window_manager.open_window("settings", "res://scenes/apps/settings/SettingsApp.tscn", "Настройки", Vector2(420, 360))
 
 func _icon_for_app(app_id: String) -> Texture2D:
-	var path: String = "res://assets/icons/%s.svg" % [app_id]
-	return load(path) if ResourceLoader.exists(path) else null
+	return load(window_manager.app_icon_path(app_id))
 
 func _on_window_opened(app_id: String, window: Object) -> void:
 	var btn: Button = Button.new()
@@ -130,6 +162,7 @@ func _place_taskbar_button(app_id: String, btn: Button) -> void:
 		btn.get_parent().remove_child(btn)
 	if p.taskbar_position == "top":
 		dock_row.add_child(btn)
+		_wire_dock_magnification(btn)
 	else:
 		var idx: int = btn_app_launcher.get_index() + 1
 		taskbar_row.add_child(btn)
@@ -141,15 +174,15 @@ func _style_taskbar_button(app_id: String) -> void:
 	var title: String = str(window_manager.get_app_window(app_id).title) if window_manager.is_window_open(app_id) else app_id
 	if p.taskbar_position == "top":
 		btn.text = ""
-		btn.custom_minimum_size = Vector2(48, 48)
+		btn.custom_minimum_size = Vector2(56, 56)
 		btn.tooltip_text = title
 	elif p.taskbar_position == "bottom_center":
 		btn.text = ""
 		btn.custom_minimum_size = Vector2(44, 32)
 		btn.tooltip_text = title
 	else:
-		btn.text = title
-		btn.custom_minimum_size = Vector2(130, 28)
+		btn.text = ""
+		btn.custom_minimum_size = Vector2(44, 28)
 		btn.tooltip_text = title
 
 func _restyle_taskbar_buttons() -> void:
@@ -186,18 +219,19 @@ func _update_taskbar_button_style(app_id: String) -> void:
 	var btn: Button = taskbar_buttons[app_id]
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	var active: bool = window_manager.is_focused(app_id)
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = p.accent if active else p.surface_light
-	sb.corner_radius_top_left = 4
-	sb.corner_radius_top_right = 4
-	sb.corner_radius_bottom_left = 4
-	sb.corner_radius_bottom_right = 4
-	sb.content_margin_left = 6.0
-	sb.content_margin_right = 6.0
-	sb.content_margin_top = 2.0
-	sb.content_margin_bottom = 2.0
+	var sb: StyleBox = StyleBoxEmpty.new() if not active else StyleBoxFlat.new()
+	if active:
+		(sb as StyleBoxFlat).bg_color = Color(p.accent.r, p.accent.g, p.accent.b, 0.28)
+		(sb as StyleBoxFlat).corner_radius_top_left = 4
+		(sb as StyleBoxFlat).corner_radius_top_right = 4
+		(sb as StyleBoxFlat).corner_radius_bottom_left = 4
+		(sb as StyleBoxFlat).corner_radius_bottom_right = 4
+		(sb as StyleBoxFlat).content_margin_left = 6.0
+		(sb as StyleBoxFlat).content_margin_right = 6.0
+		(sb as StyleBoxFlat).content_margin_top = 2.0
+		(sb as StyleBoxFlat).content_margin_bottom = 2.0
 	btn.add_theme_stylebox_override("normal", sb)
-	btn.add_theme_color_override("font_color", p.text if active or p.taskbar_position == "top" else p.text_muted)
+	btn.add_theme_color_override("font_color", p.accent if active else p.text)
 
 func _save_mission_state() -> void:
 	if save_service.active_mission_id != "":

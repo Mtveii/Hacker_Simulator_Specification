@@ -27,6 +27,9 @@ var window_button_icons: Dictionary
 var titlebar_bg: Color
 var prompt_color: Color
 var corner_radius: int
+var icon_dir: String
+var menu_window_size: Vector2
+var menu_placement: String
 var anim_name: String
 var anim_open_seconds: float
 var magnification: bool
@@ -57,7 +60,7 @@ static func _static_init() -> void:
 				"close": "res://assets/icons/close.svg"
 			},
 			"titlebar_bg": Color(0.2, 0.227, 0.267, 1), "prompt_color": Color(0.161, 0.678, 0.51, 1),
-			"corner_radius": 6, "anim_name": "fade", "anim_open_seconds": 0.14, "magnification": false,
+			"corner_radius": 6, "icon_dir": "res://assets/icons/os/linux", "menu_window_size": Vector2(320, 430), "menu_placement": "bottom_left", "anim_name": "fade", "anim_open_seconds": 0.14, "magnification": false,
 			"description": "Linux Mint 22.3 / Cinnamon: тёмная нижняя панель, меню с боковой панелью и поиском, светлые окна Mint-Y с аква-акцентом, эффект плавного появления."
 		}),
 		"windows": OsVisualProfile._make({
@@ -81,7 +84,7 @@ static func _static_init() -> void:
 				"close": "res://assets/icons/win_close.svg"
 			},
 			"titlebar_bg": Color(0.125, 0.125, 0.133, 0.88), "prompt_color": Color(0.247, 0.706, 0.98, 1),
-			"corner_radius": 10, "anim_name": "pop", "anim_open_seconds": 0.16, "magnification": false,
+			"corner_radius": 10, "icon_dir": "res://assets/icons/os/windows", "menu_window_size": Vector2(600, 640), "menu_placement": "bottom_center", "anim_name": "pop", "anim_open_seconds": 0.16, "magnification": false,
 			"description": "Windows 11: центрированная панель, меню «Пуск» с поиском и закреплёнными плитками, полупрозрачные материалы Mica/Acrylic, синий акцент, мягкий pop-эффект."
 		}),
 		"macos": OsVisualProfile._make({
@@ -105,7 +108,7 @@ static func _static_init() -> void:
 				"close": "res://assets/icons/mac_close.svg"
 			},
 			"titlebar_bg": Color(0.215, 0.215, 0.227, 0.92), "prompt_color": Color(0.161, 0.678, 0.51, 1),
-			"corner_radius": 12, "anim_name": "scale", "anim_open_seconds": 0.2, "magnification": true,
+			"corner_radius": 12, "icon_dir": "res://assets/icons/os/macos", "menu_window_size": Vector2(560, 420), "menu_placement": "center", "anim_name": "scale", "anim_open_seconds": 0.2, "magnification": true,
 			"description": "macOS Sonoma: верхняя полупрозрачная строка меню, Dock с увеличением иконок и точками открытых программ, светофоры слева, эффект Genie/Scale."
 		}),
 	}
@@ -138,6 +141,9 @@ static func _make(cfg: Dictionary) -> OsVisualProfile:
 	p.titlebar_bg = cfg["titlebar_bg"]
 	p.prompt_color = cfg["prompt_color"]
 	p.corner_radius = int(cfg["corner_radius"])
+	p.icon_dir = str(cfg["icon_dir"])
+	p.menu_window_size = cfg["menu_window_size"]
+	p.menu_placement = str(cfg["menu_placement"])
 	p.anim_name = str(cfg["anim_name"])
 	p.anim_open_seconds = float(cfg["anim_open_seconds"])
 	p.magnification = bool(cfg["magnification"])

@@ -61,7 +61,7 @@ func _active_style(os_id: String, desktop: Node, t_btn: Button, f_btn: Button) -
 	var p: OsVisualProfile = OsVisualProfile.get_profile(os_id)
 	for btn in [t_btn, f_btn]:
 		var sb: StyleBox = btn.get_theme_stylebox("normal")
-		if sb is StyleBoxFlat and (sb as StyleBoxFlat).bg_color == p.accent:
+		if sb is StyleBoxFlat and Color((sb as StyleBoxFlat).bg_color.r, (sb as StyleBoxFlat).bg_color.g, (sb as StyleBoxFlat).bg_color.b) == p.accent and (sb as StyleBoxFlat).bg_color.a > 0:
 			return true
 	return false
 
