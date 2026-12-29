@@ -41,7 +41,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	visual.apply("macos")
 	await get_tree().process_frame
-	_check("FID-09: macOS menu bar has Finder item", "Finder" in (desktop.get_node("Taskbar/TaskbarRow/BtnAppLauncher") as Button).text)
+	_check("FID-09: macOS menu bar has Finder item", "Finder" in (desktop.get_node("Taskbar/TaskbarRow/BtnAppLauncher") as Button).tooltip_text)
 	_check("FID-10: macOS Dock uses magnification", desktop.get_node("Dock").has_meta("magnification"))
 
 	get_tree().root.remove_child(settings)

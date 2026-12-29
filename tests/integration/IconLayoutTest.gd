@@ -47,7 +47,7 @@ func _run_all() -> void:
 			_check("ICL-09 [windows]: Start has search + Pinned + Recommended", _win_start_structure(launcher))
 			launcher.visible = false
 		if os_id == "macos":
-			var dock: PanelContainer = desktop.get_node("Dock")
+			var dock: Control = desktop.get_node("Dock")
 			var dock_row: HBoxContainer = desktop.get_node("Dock/DockRow")
 			_check("ICL-10 [macos]: Dock at bottom and enlarged", dock.position.y > vp.y - 120 and dock_row.get_child(0).custom_minimum_size.x >= 54)
 			_check("ICL-11 [macos]: Dock icon magnification enabled", dock.has_meta("magnify_scale") and float(dock.get_meta("magnify_scale")) > 1.1)

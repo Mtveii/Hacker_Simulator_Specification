@@ -39,7 +39,7 @@ func _run_all() -> void:
 				all_centered = false
 		var launcher_btns: Array = desktop.get_node("AppLauncher/%Menu").find_children("*", "Button", true, false)
 		for b in launcher_btns:
-			if (b as Button).icon != null and ((b as Button).icon_alignment != 1 or (b as Button).vertical_icon_alignment != 1):
+			if (b as Button).icon != null and ((b as Button).icon_alignment != (0 if os_id == "linux" else 1) or (b as Button).vertical_icon_alignment != 1):
 				all_centered = false
 		wm.close_window("terminal")
 		wm.close_window("files")
@@ -51,7 +51,7 @@ func _run_all() -> void:
 	wm.open_window("terminal", "res://scenes/apps/terminal/TerminalApp.tscn", "Терминал")
 	wm.open_window("files", "res://scenes/apps/files/FilesApp.tscn", "Файлы")
 	await get_tree().process_frame
-	var dock: PanelContainer = desktop.get_node("Dock")
+	var dock: Control = desktop.get_node("Dock")
 	var base_h: float = dock.size.y
 	var dock_row: HBoxContainer = desktop.get_node("Dock/DockRow")
 	(dock_row.get_child(1) as Button).emit_signal("mouse_entered")

@@ -118,9 +118,9 @@ func _rebuild_apps() -> void:
 		btn.tooltip_text = str(app["title"])
 		btn.icon = _app_icon(str(app["id"]))
 		btn.flat = true
-		btn.icon_alignment = 1
+		btn.icon_alignment = 0 if p.id == "linux" else 1
 		btn.vertical_icon_alignment = 1
-		btn.expand_icon = true
+		btn.expand_icon = p.id != "linux"
 		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		if p.id == "linux":
 			btn.custom_minimum_size = Vector2(56, 48)

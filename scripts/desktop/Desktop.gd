@@ -9,7 +9,7 @@ extends Control
 @onready var taskbar_row: HBoxContainer = %TaskbarRow
 @onready var clock_label: Label = $Taskbar/TaskbarRow/ClockLabel
 @onready var btn_settings: Button = $Taskbar/TaskbarRow/BtnSettings
-@onready var dock: PanelContainer = $Dock
+@onready var dock: Control = $Dock
 @onready var dock_row: HBoxContainer = $Dock/DockRow
 
 var taskbar_buttons: Dictionary = {}
@@ -39,12 +39,12 @@ func _apply_visual() -> void:
 	var taskbar: PanelContainer = $Taskbar as PanelContainer
 	var row: HBoxContainer = %TaskbarRow
 	var launcher: PanelContainer = %AppLauncher
-	btn_app_launcher.text = p.menu_label
+	btn_app_launcher.text = ""
 	btn_app_launcher.icon = load(p.menu_icon)
-	btn_settings.text = "" if p.id == "macos" else p.settings_label
+	btn_settings.text = ""
 	btn_settings.icon = load("res://assets/icons/mac_settings.svg" if p.id == "macos" else ("res://assets/icons/win_settings.svg" if p.id == "windows" else "res://assets/icons/settings.svg"))
 	btn_settings.tooltip_text = p.settings_label
-	btn_app_launcher.tooltip_text = "Меню приложений" if p.id == "linux" else "Пуск"
+	btn_app_launcher.tooltip_text = ("Меню приложений" if p.id == "linux" else ("Finder" if p.id == "macos" else "Пуск"))
 	taskbar.add_theme_stylebox_override("panel", _make_bar_style(p.taskbar_bg))
 	btn_app_launcher.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	btn_settings.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -101,8 +101,6 @@ func _apply_visual() -> void:
 	dock.set_meta("magnification", p.magnification)
 	dock.set_meta("magnify_scale", 1.35 if p.magnification else 1.0)
 	if dock.visible:
-		dock.custom_minimum_size = Vector2(560, 96)
-		dock_row.custom_minimum_size = Vector2(0, 96)
 		var dock_style: StyleBoxFlat = _make_bar_style(Color(0.92, 0.92, 0.94, 0.72))
 		dock_style.corner_radius_top_left = 18
 		dock_style.corner_radius_top_right = 18
@@ -112,7 +110,7 @@ func _apply_visual() -> void:
 		dock_style.content_margin_right = 10.0
 		dock_style.content_margin_top = 6.0
 		dock_style.content_margin_bottom = 6.0
-		dock.add_theme_stylebox_override("panel", dock_style)
+		dock.get_node("DockBg").add_theme_stylebox_override("panel", dock_style)
 		btn_settings.custom_minimum_size = Vector2(0, 0)
 	_restyle_taskbar_buttons()
 

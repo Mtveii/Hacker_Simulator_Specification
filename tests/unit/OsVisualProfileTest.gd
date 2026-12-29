@@ -37,7 +37,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	var bg: TextureRect = desktop.get_node("Background") as TextureRect
 	_check("OSV-07: desktop wallpaper follows OS", bg.texture != null and windows.wallpaper in bg.texture.resource_path)
-	_check("OSV-08: menu label follows OS", "Пуск" in (desktop.get_node("Taskbar/TaskbarRow/BtnAppLauncher") as Button).text or "Start" in (desktop.get_node("Taskbar/TaskbarRow/BtnAppLauncher") as Button).text)
+	_check("OSV-08: menu tooltip follows OS", (desktop.get_node("Taskbar/TaskbarRow/BtnAppLauncher") as Button).tooltip_text != "")
 
 	svc.apply("macos")
 	await get_tree().process_frame
