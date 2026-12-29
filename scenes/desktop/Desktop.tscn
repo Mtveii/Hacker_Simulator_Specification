@@ -34,16 +34,22 @@ grow_horizontal=2
 grow_vertical=2
 mouse_filter=2
 
-[node name="AppLauncher" type="PanelContainer" parent="."]
+[node name="AppLauncher" type="Panel" parent="."]
 unique_name_in_owner=true
 layout/anchors_preset=0
 position=Vector2(0, 0)
-custom_minimum_size=Vector2(220, 300)
-size=Vector2(220, 300)
+custom_minimum_size=Vector2(320, 430)
+size=Vector2(320, 430)
+clip_contents=true
 visible=false
 script=ExtResource("2")
 
 [node name="LauncherBox" type="VBoxContainer" parent="AppLauncher"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation=8
 
 [node name="Header" type="Label" parent="AppLauncher/LauncherBox"]

@@ -38,7 +38,7 @@ func _apply_visual() -> void:
 	bg.texture = load(visual_service.get_wallpaper())
 	var taskbar: PanelContainer = $Taskbar as PanelContainer
 	var row: HBoxContainer = %TaskbarRow
-	var launcher: PanelContainer = %AppLauncher
+	var launcher: Control = %AppLauncher
 	btn_app_launcher.text = ""
 	btn_app_launcher.icon = load(p.menu_icon)
 	btn_settings.text = ""
@@ -56,7 +56,10 @@ func _apply_visual() -> void:
 	btn_app_launcher.custom_minimum_size = Vector2(84, btn_h)
 	btn_settings.custom_minimum_size = Vector2(84, btn_h)
 	var vp: Vector2 = get_viewport_rect().size
-	var menu_size: Vector2 = p.menu_window_size
+	var max_h: float = vp.y - (48.0 if p.taskbar_position == "bottom_center" else (44.0 if p.taskbar_position == "bottom_left" else 40.0)) - 32.0
+	var menu_size: Vector2 = Vector2(minf(p.menu_window_size.x, vp.x - 24.0), minf(p.menu_window_size.y, max_h))
+	launcher.custom_minimum_size = menu_size
+	launcher.size = menu_size
 	match p.menu_placement:
 		"bottom_center":
 			launcher.position = Vector2((vp.x - menu_size.x) / 2.0, vp.y - 48.0 - menu_size.y)
