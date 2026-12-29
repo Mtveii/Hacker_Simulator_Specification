@@ -62,6 +62,10 @@ func _apply_os_visual() -> void:
 	btn_minimize.custom_minimum_size = btn_size
 	btn_maximize.custom_minimum_size = btn_size
 	btn_close.custom_minimum_size = btn_size
+	for b in [btn_minimize, btn_maximize, btn_close]:
+		b.icon_alignment = 1
+		b.vertical_icon_alignment = 1
+		b.expand_icon = true
 	var close_hover: StyleBoxFlat = StyleBoxFlat.new()
 	close_hover.bg_color = Color(0.769, 0.169, 0.11, 1) if p.id == "windows" else Color(0.86, 0.25, 0.25, 0.85)
 	btn_close.add_theme_stylebox_override("hover", close_hover)

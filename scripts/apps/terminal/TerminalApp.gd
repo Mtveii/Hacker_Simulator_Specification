@@ -80,6 +80,8 @@ func _apply_os_visual() -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(_profile_id)
 	highlight_color = "#%02x%02x%02x" % [int(p.highlight_color.r * 255), int(p.highlight_color.g * 255), int(p.highlight_color.b * 255)]
 	input_color = "#%02x%02x%02x" % [int(p.prompt_color.r * 255), int(p.prompt_color.g * 255), int(p.prompt_color.b * 255)]
+	input_line.add_theme_color_override("font_color", Color(p.text.r, p.text.g, p.text.b, 0.0))
+	input_highlight.offset_top = 5.0
 	_on_input_text_changed()
 
 func set_profile(profile_id: String) -> void:

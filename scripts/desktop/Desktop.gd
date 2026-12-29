@@ -48,6 +48,10 @@ func _apply_visual() -> void:
 	taskbar.add_theme_stylebox_override("panel", _make_bar_style(p.taskbar_bg))
 	btn_app_launcher.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	btn_settings.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	for b in [btn_app_launcher, btn_settings]:
+		b.icon_alignment = 1
+		b.vertical_icon_alignment = 1
+		b.expand_icon = true
 	var btn_h: int = 18 if p.taskbar_position == "top" else 24
 	btn_app_launcher.custom_minimum_size = Vector2(84, btn_h)
 	btn_settings.custom_minimum_size = Vector2(84, btn_h)
@@ -97,6 +101,8 @@ func _apply_visual() -> void:
 	dock.set_meta("magnification", p.magnification)
 	dock.set_meta("magnify_scale", 1.35 if p.magnification else 1.0)
 	if dock.visible:
+		dock.custom_minimum_size = Vector2(560, 96)
+		dock_row.custom_minimum_size = Vector2(0, 96)
 		var dock_style: StyleBoxFlat = _make_bar_style(Color(0.92, 0.92, 0.94, 0.72))
 		dock_style.corner_radius_top_left = 18
 		dock_style.corner_radius_top_right = 18
@@ -172,6 +178,9 @@ func _place_taskbar_button(app_id: String, btn: Button) -> void:
 		btn.get_parent().remove_child(btn)
 	if p.taskbar_position == "top":
 		btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		btn.icon_alignment = 1
+		btn.vertical_icon_alignment = 1
+		btn.expand_icon = true
 		dock_row.add_child(btn)
 		_wire_dock_magnification(btn)
 	else:
@@ -243,6 +252,9 @@ func _update_taskbar_button_style(app_id: String) -> void:
 		(sb as StyleBoxFlat).content_margin_bottom = 2.0
 	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_color_override("font_color", p.accent if active else p.text)
+	btn.icon_alignment = 1
+	btn.vertical_icon_alignment = 1
+	btn.expand_icon = true
 
 func _save_mission_state() -> void:
 	if save_service.active_mission_id != "":
