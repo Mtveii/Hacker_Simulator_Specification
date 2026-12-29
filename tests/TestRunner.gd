@@ -23,6 +23,7 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/unit/TaskbarSwitchTest.gd",
 	"res://tests/integration/OsFidelityTest.gd",
 	"res://tests/integration/IconLayoutTest.gd",
+	"res://tests/integration/DockMagnifyTest.gd",
 ]
 
 func _initialize() -> void:

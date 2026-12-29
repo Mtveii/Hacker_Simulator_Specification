@@ -113,13 +113,23 @@ func _apply_visual() -> void:
 func _wire_dock_magnification(btn: Button) -> void:
 	if not dock.get_meta("magnification", false):
 		return
-	var scale_to: float = float(dock.get_meta("magnify_scale", 1.35))
-	btn.mouse_entered.connect(func():
-		var tw: Tween = btn.create_tween()
-		tw.tween_property(btn, "scale", Vector2(scale_to, scale_to), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
-	btn.mouse_exited.connect(func():
-		var tw: Tween = btn.create_tween()
-		tw.tween_property(btn, "scale", Vector2(1, 1), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT))
+	btn.mouse_entered.connect(func(): _apply_dock_wave(btn))
+	btn.mouse_exited.connect(func(): _apply_dock_wave(null))
+
+func _apply_dock_wave(hovered: Button) -> void:
+	var base: Vector2 = Vector2(56, 56)
+	var max_grow: float = 30.0
+	for i in range(dock_row.get_child_count()):
+		var b: Control = dock_row.get_child(i)
+		if not (b is Button):
+			continue
+		var growth: float = 0.0
+		if hovered != null:
+			var dist: int = absi(i - hovered.get_index())
+			growth = maxf(0.0, max_grow - dist * 14.0)
+		var target: Vector2 = base + Vector2(growth, growth)
+		var tw: Tween = b.create_tween()
+		tw.tween_property(b, "custom_minimum_size", target, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _make_bar_style(bg: Color) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -161,6 +171,7 @@ func _place_taskbar_button(app_id: String, btn: Button) -> void:
 	if btn.get_parent() != null:
 		btn.get_parent().remove_child(btn)
 	if p.taskbar_position == "top":
+		btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		dock_row.add_child(btn)
 		_wire_dock_magnification(btn)
 	else:
