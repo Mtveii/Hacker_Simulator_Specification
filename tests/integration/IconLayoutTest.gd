@@ -76,7 +76,7 @@ func _is_win_start(path: String) -> bool:
 		return false
 	var s: String = f.get_as_text()
 	f.close()
-	return s.count("<rect") >= 4
+	return s.count("<rect") >= 4 or (s.contains("<path") and (s.count("M") + s.count("m")) >= 4 and "#0078d4" in s)
 
 func _icons_transparent() -> bool:
 	var dir: DirAccess = DirAccess.open("res://assets/icons")

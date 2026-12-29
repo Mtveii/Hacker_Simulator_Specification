@@ -39,7 +39,7 @@
 
 ## Современные иконки, прозрачный фон и меню (уточнение по оригиналам)
 
-- Иконки приложений: три набора современных плоских SVG с **прозрачным фоном** в `assets/icons/os/{linux,windows,macos}/` (terminal, freelance, browser, mail, files, settings). Цвета: Mint-Y аква/графит, Windows Fluent синий `#0078d4`, macOS системный синий `#3a76f0`. Выбор набора идёт из `OsVisualProfile.icon_dir` для иконок окон, панели задач, Dock и меню.
+- Иконки приложений: три набора современных плоских SVG с **прозрачным фоном** в `assets/icons/os/{linux,windows,macos}/` (terminal, freelance, browser, mail, files, settings). Глифы взяты из **Bootstrap Icons** (`twbs/icons`, MIT): `terminal`, `briefcase`, `globe2`, `envelope-paper`, `folder2-open`, `gear`, `windows`, `command` и др.; наложены на скруглённые цветные плитки с прозрачными углами. Цвета: Mint-Y аква/графит, Windows Fluent синий `#0078d4`, macOS системный синий `#3a76f0`. Выбор набора идёт из `OsVisualProfile.icon_dir` для иконок окон, панели задач, Dock и меню. Системные иконки (шестерёнка, стрелки, замок, кнопки окна) тоже на Bootstrap Icons.
 - Иконка настроек — настоящая **шестерёнка** (`settings.svg`, `mac_settings.svg`, `win_settings.svg`), а не мишень; на панели macOS и Windows текст убран,剩余 только иконка с tooltip.
 - Кнопки окон на панели задач: **без текстовых подписей**, фон_NORMAL прозрачный (`StyleBoxEmpty`), активная подсвечивается полупрозрачным акцентом ОС (`alpha 0.28`).
 - **Меню «Пуск» Windows 11**: по центру снизу над панелью (`600×640`), поиск сверху, «Закреплённые» (3 колонки иконок), «Все приложения», «Рекомендации», строка профиля/питания внизу.
