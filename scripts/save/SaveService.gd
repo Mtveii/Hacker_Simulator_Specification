@@ -18,10 +18,11 @@ func _ready() -> void:
 
 func has_save() -> bool:
 	var f: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f != null:
-		f.close()
-		return true
-	return false
+	if f == null:
+		return false
+	var has_content: bool = f.get_as_text().strip_edges() != ""
+	f.close()
+	return has_content
 
 func load() -> Dictionary:
 	var f: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)

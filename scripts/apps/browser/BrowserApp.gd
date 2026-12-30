@@ -214,7 +214,7 @@ func open_page(page_id: String) -> void:
 	_open_page(page_id)
 
 func _html_to_bbcode(html: String) -> String:
-	var text: String = html
+	var text: String = html.replace("[", "&#91;").replace("]", "&#93;")
 	text = text.replace("<h1>", "[b][size=18]").replace("</h1>", "[/size][/b]\n")
 	text = text.replace("<h2>", "[b][size=16]").replace("</h2>", "[/size][/b]\n")
 	text = text.replace("<p>", "").replace("</p>", "\n\n")
