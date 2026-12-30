@@ -37,7 +37,7 @@ func handle(args: Array, cwd: String) -> Dictionary:
 				name = "repo"
 			repo_name = name
 			branch = "main"
-			return _ok("Cloning into '%s'...\nremote: Enumerating objects: 18, done.\nReceiving objects: 100% (18/18), done.\n" % [name])
+			return _ok("Cloning into '%s'...\nremote: Enumerating objects: 18, done.\nReceiving objects: 100%% (18/18), done.\n" % [name])
 		"status":
 			return _status()
 		"add":

@@ -81,8 +81,9 @@ func _populate_tree(parent_item: TreeItem, parent_path: String, node: Dictionary
 		else:
 			item.set_icon(0, _file_icon)
 
-func _on_tree_item_selected() -> void:
-	var item: TreeItem = tree.get_selected()
+func _on_tree_item_selected(item: TreeItem = null, _column: int = 0) -> void:
+	if item == null:
+		item = tree.get_selected()
 	if item == null:
 		return
 	var path: String = str(item.get_metadata(0))

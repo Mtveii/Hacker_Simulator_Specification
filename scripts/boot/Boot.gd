@@ -26,7 +26,8 @@ func _ready() -> void:
 # Применяет загруженные данные к SaveService и визуальному профилю ОС.
 func _save_service_from_dict(data: Dictionary) -> void:
 	save_service.save_service_apply(data)
-	visual_service.apply(save_service.terminal_profile, str(save_service.settings.get("wallpaper_variant", "default")))
+	if is_instance_valid(visual_service):
+		visual_service.apply(save_service.terminal_profile, str(save_service.settings.get("wallpaper_variant", "default")))
 
 # Восстанавливает активную миссию с начала текущего шага.
 # Поведение: при перезапуске во время заказа игра начинает с active_step_index
