@@ -32,6 +32,7 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/unit/RuntimeErrorRegressionTest.gd",
 	"res://tests/integration/UiScaleTest.gd",
 	"res://tests/integration/InteractiveControlsTest.gd",
+	"res://tests/unit/TokenizerWhitespaceTest.gd",
 ]
 
 func _initialize() -> void:

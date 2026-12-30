@@ -22,6 +22,7 @@ func match_tokens(input_tokens: Array, patterns: Array, case_sensitive: bool = t
 		if _tokens_match(input_tokens, pattern_tokens, cs):
 			result["matched"] = true
 			result["matched_tokens"] = input_tokens.duplicate()
+			result["common_prefix"] = " ".join(input_tokens)
 			result["pattern_index"] = i
 			return result
 
@@ -79,19 +80,22 @@ func highlight_ranges(input: String, patterns: Array, case_sensitive: bool = tru
 	if prefix == "":
 		return ranges
 
-	var remaining: String = prefix
-	var consumed: int = 0
-	for item in items:
-		if remaining == "":
+	var pi: int = 0
+	for i in range(items.size()):
+		if pi >= prefix.length():
 			break
-		var tok: String = item["token"]
-		if consumed >= prefix.length():
+		if i > 0:
+			while pi < prefix.length() and prefix[pi] == " ":
+				pi += 1
+		if pi >= prefix.length():
 			break
-		var sep_len: int = 1 if consumed > 0 else 0
-		if remaining.length() <= sep_len:
-			break
-		remaining = remaining.substr(sep_len)
-		var take: int = mini(tok.length(), remaining.length())
+		var item: Dictionary = items[i]
+		var tok: String = str(item["token"])
+		var take: int = 0
+		while take < tok.length() and pi + take < prefix.length() and prefix[pi + take] != " ":
+			if _case(tok[take], case_sensitive) != _case(prefix[pi + take], case_sensitive):
+				break
+			take += 1
 		if take <= 0:
 			break
 		var start: int = int(item["content_start"])
@@ -100,8 +104,9 @@ func highlight_ranges(input: String, patterns: Array, case_sensitive: bool = tru
 			start = int(item["start"])
 			end = int(item["end"])
 		ranges.append({"start": start, "end": end})
-		remaining = remaining.substr(take)
-		consumed += sep_len + take
+		pi += take
+		if take < tok.length():
+			break
 
 	return ranges
 

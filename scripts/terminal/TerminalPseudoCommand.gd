@@ -242,8 +242,11 @@ func _err(stderr: String, code: int = 1) -> Dictionary:
 	return {"handled": true, "stdout": "", "stderr": stderr, "exit_code": code}
 
 func _split_args(raw: String) -> Array:
-	var parts: Array = raw.split(" ", false)
-	return parts
+	var tokenizer: CommandTokenizer = CommandTokenizer.new()
+	var parsed: Dictionary = tokenizer.tokenize(raw)
+	if parsed.get("error", 0) == CommandTokenizer.TOKEN_ERROR_NONE:
+		return parsed.get("tokens", [])
+	return raw.split(" ", false)
 
 func _cmd_ls(args: Array) -> Dictionary:
 	var show_all: bool = false
