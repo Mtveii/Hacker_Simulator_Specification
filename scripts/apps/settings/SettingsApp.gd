@@ -53,17 +53,18 @@ func _apply_os_visual() -> void:
 	profile_desc.text = p.description
 	for child in sidebar_items.get_children():
 		child.queue_free()
-	var accent_btn: Button = null
+	var accent_label: Label = null
 	for label_text in p.sidebar_items:
-		var btn: Button = Button.new()
-		btn.text = label_text.strip_edges()
-		btn.flat = true
-		btn.custom_minimum_size = Vector2(180, 36)
-		sidebar_items.add_child(btn)
-		if accent_btn == null:
-			accent_btn = btn
-	if accent_btn != null:
-		accent_btn.add_theme_color_override("font_color", p.accent)
+		var lbl: Label = Label.new()
+		lbl.text = label_text.strip_edges()
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.custom_minimum_size = Vector2(180, 36)
+		lbl.add_theme_font_size_override("font_size", 14)
+		sidebar_items.add_child(lbl)
+		if accent_label == null:
+			accent_label = lbl
+	if accent_label != null:
+		accent_label.add_theme_color_override("font_color", p.accent)
 	var sb_side: StyleBoxFlat = StyleBoxFlat.new()
 	sb_side.bg_color = p.surface_light
 	sidebar_panel.add_theme_stylebox_override("panel", sb_side)

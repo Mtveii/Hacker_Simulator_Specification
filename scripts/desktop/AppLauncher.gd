@@ -70,14 +70,11 @@ func _build_menu() -> void:
 		var user: Button = Button.new()
 		user.text = "  player"
 		user.flat = true
-		var power: Button = Button.new()
-		power.text = "⏻"
-		power.flat = true
+		user.pressed.connect(func(): _open_app("settings", "res://scenes/apps/settings/SettingsApp.tscn"))
 		var spacer: Control = Control.new()
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_footer.add_child(user)
 		_footer.add_child(spacer)
-		_footer.add_child(power)
 		_footer.set_meta("dynamic", true)
 		menu_box.add_child(_footer)
 	elif p.id == "macos":
