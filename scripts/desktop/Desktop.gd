@@ -118,8 +118,9 @@ func _apply_visual() -> void:
 	_restyle_taskbar_buttons()
 
 func _wire_dock_magnification(btn: Button) -> void:
-	if not dock.get_meta("magnification", false):
+	if not dock.get_meta("magnification", false) or btn.has_meta("dock_magnification_wired"):
 		return
+	btn.set_meta("dock_magnification_wired", true)
 	btn.mouse_entered.connect(func(): _apply_dock_wave(btn))
 	btn.mouse_exited.connect(func(): _apply_dock_wave(null))
 

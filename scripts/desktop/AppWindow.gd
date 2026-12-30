@@ -127,6 +127,9 @@ func restore() -> void:
 	if _state == "normal":
 		return
 	_state = "normal"
+	DesktopEffects.stop_tweens(self)
+	modulate.a = 1.0
+	scale = Vector2.ONE
 	_apply_os_visual()
 	visible = true
 	if _normal_rect.has_area():

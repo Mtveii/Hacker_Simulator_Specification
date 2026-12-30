@@ -1,11 +1,25 @@
 class_name DesktopEffects
 extends RefCounted
 
+const TWEEN_META: String = "__desktop_effect_tween"
+
+static func stop_tweens(control: Control) -> void:
+	if control == null:
+		return
+	if not control.has_meta(TWEEN_META):
+		return
+	var active: Variant = control.get_meta(TWEEN_META)
+	if active is Tween and (active as Tween).is_running():
+		(active as Tween).stop()
+	control.remove_meta(TWEEN_META)
+
 static func play_open(control: Control, profile: OsVisualProfile, enabled: bool = true) -> void:
 	if not enabled or control == null:
 		return
+	stop_tweens(control)
 	var dur: float = profile.anim_open_seconds
 	var tw: Tween = control.create_tween()
+	control.set_meta(TWEEN_META, tw)
 	match profile.anim_name:
 		"pop":
 			control.scale = Vector2(0.96, 0.96)
@@ -26,7 +40,9 @@ static func play_open(control: Control, profile: OsVisualProfile, enabled: bool 
 static func play_minimize(control: Control, profile: OsVisualProfile, enabled: bool = true) -> void:
 	if not enabled or control == null:
 		return
+	stop_tweens(control)
 	var tw: Tween = control.create_tween()
+	control.set_meta(TWEEN_META, tw)
 	match profile.anim_name:
 		"scale":
 			tw.set_parallel(true)
