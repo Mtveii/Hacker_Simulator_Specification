@@ -51,7 +51,7 @@ static func _static_init() -> void:
 			"taskbar_position": "bottom_left", "menu_label": "Пуск",
 			"menu_icon": "res://assets/icons/menu.svg", "settings_label": "Настройки",
 			"settings_title": "Настройки системы",
-			"sidebar_items": ["Внешний вид", "Панель и меню", "Звук", " Интерфейс", "О системе"],
+			"sidebar_items": ["Внешний вид", "Панель и меню", "Звук", "Интерфейс", "О системе"],
 			"controls_side": "right",
 			"button_icons": {
 				"minimize": "res://assets/icons/minimize.svg",
@@ -96,10 +96,10 @@ static func _static_init() -> void:
 			"window_surface": Color(0.21, 0.21, 0.225, 0.96), "window_text": Color(0.94, 0.94, 0.95, 1),
 			"border": Color(0.314, 0.314, 0.329, 1), "text": Color(0.941, 0.941, 0.949, 1),
 			"text_muted": Color(0.588, 0.588, 0.61, 1), "taskbar_bg": Color(0.92, 0.92, 0.94, 0.72),
-			"taskbar_position": "top", "menu_label": " Finder",
+			"taskbar_position": "top", "menu_label": "Finder",
 			"menu_icon": "res://assets/icons/mac_apple.svg", "settings_label": "Системные настройки",
 			"settings_title": "Системные настройки",
-			"sidebar_items": ["Внешний вид", "Рабочий стол и Dock", "Звук", " Права доступа", "Об этом Mac"],
+			"sidebar_items": ["Внешний вид", "Рабочий стол и Dock", "Звук", "Права доступа", "Об этом Mac"],
 			"controls_side": "left",
 			"button_icons": {
 				"minimize": "res://assets/icons/mac_minimize.svg",

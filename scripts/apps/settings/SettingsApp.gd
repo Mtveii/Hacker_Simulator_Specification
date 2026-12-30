@@ -104,7 +104,7 @@ func _on_volume_changed(value: float) -> void:
 
 func _on_ui_scale_changed(value: float) -> void:
 	save_service.settings["ui_scale"] = value
-	get_tree().root.content_scale_factor = 100.0 / max(value, 1.0)
+	get_tree().root.content_scale_factor = clampf(value / 100.0, 0.5, 2.0)
 	_save()
 
 func _save() -> void:

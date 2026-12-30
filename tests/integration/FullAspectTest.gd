@@ -361,7 +361,7 @@ func _aspect_settings() -> void:
 	settings.volume_slider.value = 35.0
 	settings.ui_scale_slider.value = 110.0
 	_check("SET-03: volume and UI scale saved", _save.settings.get("volume", -1) == 35.0 and _save.settings.get("ui_scale", -1) == 110.0)
-	_check("SET-04: content scale updated", absf(get_tree().root.content_scale_factor - 100.0 / 110.0) < 0.01)
+	_check("SET-04: content scale updated", absf(get_tree().root.content_scale_factor - 1.1) < 0.01)
 	_save.active_mission_id = "repo_clone_basics"
 	settings.profile_select.select(2)
 	settings._on_apply_profile_pressed()
