@@ -7,15 +7,13 @@ const SCENE_DESKTOP: String = "res://scenes/desktop/Desktop.tscn"
 @onready var save_service: SaveService = get_node("/root/SaveService")
 @onready var mission_repository: MissionRepository = get_node("/root/MissionRepository")
 @onready var mission_runtime: MissionRuntime = get_node("/root/MissionRuntime")
+@onready var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
 
 func _ready() -> void:
-	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
-	visual_service.apply(save_service.terminal_profile, str(save_service.settings.get("wallpaper_variant", "default")))
 	if not is_instance_valid(save_service):
 		push_error("Boot: SaveService autoload not found. Register it in Project > Project Settings > Autoloads.")
 		return
 
-	# Загружаем существующее сохранение, если есть
 	if save_service.has_save():
 		var data: Dictionary = save_service.load()
 		if data.size() > 0:
@@ -25,24 +23,10 @@ func _ready() -> void:
 	else:
 		_change_scene(SCENE_FIRST_RUN)
 
-# Применяет загруженные данные к свойствам SaveService.
+# Применяет загруженные данные к SaveService и визуальному профилю ОС.
 func _save_service_from_dict(data: Dictionary) -> void:
-	if data.has("terminal_profile"):
-		save_service.terminal_profile = data["terminal_profile"]
-	if data.has("completed_missions"):
-		save_service.completed_missions = data["completed_missions"].duplicate()
-	if data.has("next_order"):
-		save_service.next_order = data["next_order"]
-	if data.has("active_mission_id"):
-		save_service.active_mission_id = data["active_mission_id"]
-	if data.has("active_step_index"):
-		save_service.active_step_index = data["active_step_index"]
-	if data.has("settings"):
-		save_service.settings = data["settings"].duplicate()
-	if data.has("mission_variables"):
-		save_service.mission_variables = data["mission_variables"].duplicate()
-	if data.has("mission_completed_steps"):
-		save_service.mission_completed_steps = data["mission_completed_steps"].duplicate()
+	save_service.save_service_apply(data)
+	visual_service.apply(save_service.terminal_profile, str(save_service.settings.get("wallpaper_variant", "default")))
 
 # Восстанавливает активную миссию с начала текущего шага.
 # Поведение: при перезапуске во время заказа игра начинает с active_step_index
