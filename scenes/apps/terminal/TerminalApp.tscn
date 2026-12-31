@@ -55,7 +55,7 @@ selection_enabled = true
 theme_override_fonts/normal_font = ExtResource("2_mono")
 theme_override_font_sizes/normal_font_size = 13
 
-metadata/os_role = "text"
+metadata/os_role = "terminal_text"
 [node name="InputRow" type="HBoxContainer" parent="Background/VBoxContainer"]
 custom_minimum_size = Vector2(0, 28)
 theme_override_constants/separation = 6
@@ -84,7 +84,7 @@ mouse_filter = 2
 theme_override_fonts/normal_font = ExtResource("2_mono")
 theme_override_font_sizes/normal_font_size = 13
 
-metadata/os_role = "text"
+metadata/os_role = "terminal_text"
 [node name="InputLine" type="LineEdit" parent="Background/VBoxContainer/InputRow/InputContainer"]
 unique_name_in_owner = true
 anchors_preset = 15
@@ -99,4 +99,4 @@ theme_override_colors/selection_color = Color(0.961, 0.62, 0.043, 0.3)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_input")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_input")
 caret_blink = true
-metadata/os_role = "text"
+metadata/os_role = "terminal_text"

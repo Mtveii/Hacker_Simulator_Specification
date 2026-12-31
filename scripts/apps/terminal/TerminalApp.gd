@@ -1,11 +1,11 @@
 class_name TerminalApp
 extends Control
 
-var highlight_color: String = "#f67400"
-const ERROR_COLOR: String = "#dc2626"
-const OUTPUT_COLOR: String = "#e9eaf0"
-var input_color: String = "#4dad82"
-const SYSTEM_COLOR: String = "#8a91a1"
+var highlight_color: String = "#f69e0b"
+var error_color: String = "#dc2626"
+var output_color: String = "#e9eaf0"
+var input_color: String = "#29ad82"
+var system_color: String = "#8a91a1"
 
 const OUTPUT_NORMAL: int = 0
 const OUTPUT_INPUT: int = 1
@@ -78,11 +78,27 @@ func _ready() -> void:
 
 func _apply_os_visual() -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(_profile_id)
-	highlight_color = "#%02x%02x%02x" % [int(p.highlight_color.r * 255), int(p.highlight_color.g * 255), int(p.highlight_color.b * 255)]
-	input_color = "#%02x%02x%02x" % [int(p.prompt_color.r * 255), int(p.prompt_color.g * 255), int(p.prompt_color.b * 255)]
-	input_line.add_theme_color_override("font_color", Color(p.text.r, p.text.g, p.text.b, 0.0))
+	highlight_color = _color_hex(p.highlight_color)
+	input_color = _color_hex(p.prompt_color)
+	output_color = _color_hex(p.terminal_text)
+	error_color = _color_hex(p.terminal_error)
+	system_color = _color_hex(p.text_muted)
+	var bg: PanelContainer = $Background
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = p.terminal_bg
+	sb.content_margin_left = 8.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_bottom = 8.0
+	bg.add_theme_stylebox_override("panel", sb)
+	input_line.add_theme_color_override("font_color", Color(p.terminal_text.r, p.terminal_text.g, p.terminal_text.b, 0.0))
+	input_line.add_theme_color_override("caret_color", p.terminal_text)
+	input_line.add_theme_color_override("selection_color", Color(p.highlight_color.r, p.highlight_color.g, p.highlight_color.b, 0.3))
 	input_highlight.offset_top = 5.0
 	_on_input_text_changed()
+
+func _color_hex(c: Color) -> String:
+	return "#%02x%02x%02x" % [int(c.r * 255), int(c.g * 255), int(c.b * 255)]
 
 func set_profile(profile_id: String) -> void:
 	_profile_id = profile_id
@@ -313,16 +329,16 @@ func _escape_bbcode(text: String) -> String:
 	return result
 
 func _print_output(text: String, output_type: int = OUTPUT_NORMAL) -> void:
-	var color: String = OUTPUT_COLOR
+	var color: String = output_color
 	if output_type == OUTPUT_INPUT:
 		color = input_color
 	elif output_type == OUTPUT_ERROR:
-		color = ERROR_COLOR
+		color = error_color
 	elif output_type == OUTPUT_SYSTEM:
-		color = SYSTEM_COLOR
+		color = system_color
 
 	var bbcode: String = _escape_bbcode(text)
-	if color != OUTPUT_COLOR:
+	if color != output_color:
 		bbcode = "[color=%s]%s[/color]" % [color, bbcode]
 
 	history.append_text(bbcode + "\n")

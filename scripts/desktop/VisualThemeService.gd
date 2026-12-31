@@ -34,6 +34,8 @@ func _apply_role_to_tree(node: Node, p: OsVisualProfile) -> void:
 				c.add_theme_color_override(color_prop, p.text_muted)
 			"text":
 				c.add_theme_color_override(color_prop, p.text)
+			"terminal_text":
+				c.add_theme_color_override(color_prop, p.terminal_text)
 			"prompt":
 				c.add_theme_color_override("font_color", p.prompt_color)
 			"":
@@ -65,9 +67,9 @@ func _build_theme(p: OsVisualProfile) -> Theme:
 	theme.set_color("font_color", "Label", p.text)
 	theme.set_color("font_color", "Tree", p.text)
 	theme.set_color("font_color", "ItemList", p.text)
-	theme.set_color("stderr", "Control", Color(0.863, 0.149, 0.149, 1))
-	theme.set_color("stdout_dim", "Control", Color(0.161, 0.678, 0.51, 1))
-	theme.set_color("terminal_bg", "Control", Color(0.118, 0.133, 0.165, 1))
+	theme.set_color("stderr", "Control", p.terminal_error)
+	theme.set_color("stdout_dim", "Control", p.prompt_color)
+	theme.set_color("terminal_bg", "Control", p.terminal_bg)
 	theme.set_font("ui", "Control", load("res://assets/fonts/ui.ttf"))
 	theme.set_font("mono", "Control", load("res://assets/fonts/mono.ttf"))
 	theme.set_font_size("small", "Control", 12)
