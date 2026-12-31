@@ -173,9 +173,15 @@ func add_content(node: Node) -> void:
 			ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
+func rect_for_restore() -> Rect2:
+	if _state == "maximized" and _normal_rect.has_area():
+		return _normal_rect
+	return Rect2(global_position, size)
+
 func clamp_to_screen() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
 	var top_offset: float = 40.0 if _top_bar else 0.0
+	size = Vector2(minf(size.x, viewport_size.x), minf(size.y, max(1.0, viewport_size.y - top_offset - float(taskbar_height))))
 	var pos: Vector2 = global_position
 	pos.x = clamp(pos.x, 0.0, max(0.0, viewport_size.x - size.x))
 	pos.y = clamp(pos.y, top_offset, max(top_offset, viewport_size.y - size.y - float(taskbar_height)))

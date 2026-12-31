@@ -32,6 +32,10 @@ func _ready() -> void:
 	visual_service.visual_profile_changed.connect(func(_id: String): _apply_visual())
 	_apply_visual()
 
+func _gui_input(event: InputEvent) -> void:
+	if app_launcher.visible and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		app_launcher.hide()
+
 func _apply_visual() -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	var bg: TextureRect = $Background as TextureRect

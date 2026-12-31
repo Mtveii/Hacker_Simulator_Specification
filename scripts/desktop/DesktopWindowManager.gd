@@ -29,6 +29,7 @@ const SFX: Dictionary = {
 }
 
 var _sound_players: Dictionary = {}
+var _window_geometry: Dictionary = {}
 var taskbar_height: int = 44
 
 func _ready() -> void:
@@ -88,6 +89,10 @@ func open_window(app_id: String, content_scene_path: String, title: String, min_
 	var default_size: Vector2 = Vector2(max(min_size.x, 760.0), max(min_size.y, 480.0))
 	window.position = Vector2(48.0 + cascade * 32.0, 48.0 + cascade * 28.0)
 	window.size = default_size
+	if _window_geometry.has(app_id):
+		var saved: Dictionary = _window_geometry[app_id]
+		window.position = saved.get("position", window.position)
+		window.size = saved.get("size", window.size)
 	container.add_child(window)
 	window.clamp_to_screen()
 	window.set_title_icon(load(app_icon_path(app_id)))
@@ -111,6 +116,8 @@ func close_window(app_id: String) -> void:
 	if not windows.has(app_id):
 		return
 	var window: AppWindow = windows[app_id]
+	var rect: Rect2 = window.rect_for_restore()
+	_window_geometry[app_id] = {"position": rect.position, "size": rect.size}
 	window.disconnect("closed", Callable(self, "_on_window_closed"))
 	window.disconnect("focused", Callable(self, "_on_window_focus_request"))
 	window.queue_free()
@@ -179,6 +186,36 @@ func restore_window(app_id: String) -> void:
 	window.restore()
 	focus_window(app_id)
 	window_restored.emit(app_id)
+
+func snap_window(app_id: String, side: String) -> void:
+	if not windows.has(app_id) or (side != "left" and side != "right"):
+		return
+	var window: AppWindow = windows[app_id]
+	if window.is_maximized():
+		window.restore()
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var top_offset: float = 40.0 if p.taskbar_position == "top" else 0.0
+	var half_width: float = viewport_size.x / 2.0
+	window.global_position = Vector2(0.0 if side == "left" else half_width, top_offset)
+	window.size = Vector2(half_width, viewport_size.y - top_offset - float(taskbar_height))
+	window.clamp_to_screen()
+	focus_window(app_id)
+	play_sfx("click")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if focused_app_id == "" or not (event is InputEventKey):
+		return
+	var key: InputEventKey = event as InputEventKey
+	if not key.pressed or key.echo or not key.ctrl_pressed or not key.alt_pressed:
+		return
+	if key.keycode == KEY_LEFT:
+		snap_window(focused_app_id, "left")
+		get_viewport().set_input_as_handled()
+	elif key.keycode == KEY_RIGHT:
+		snap_window(focused_app_id, "right")
+		get_viewport().set_input_as_handled()
 
 func get_app_window(app_id: String) -> AppWindow:
 	return windows.get(app_id, null)

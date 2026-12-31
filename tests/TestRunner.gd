@@ -38,6 +38,7 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/integration/ProfileIconRefreshTest.gd",
 	"res://tests/integration/TerminalProfileColorsTest.gd",
 	"res://tests/integration/LinuxLightWindowTest.gd",
+	"res://tests/integration/WindowErgonomicsTest.gd",
 ]
 
 func _initialize() -> void:
@@ -55,6 +56,10 @@ func _run() -> void:
 			total_failed += 1
 			continue
 		var node: Node = script.new()
+		if node == null:
+			print("INSTANTIATE FAIL: %s" % [path])
+			total_failed += 1
+			continue
 		root.add_child(node)
 		if node.has_method("is_test_finished"):
 			var frames: int = 0
