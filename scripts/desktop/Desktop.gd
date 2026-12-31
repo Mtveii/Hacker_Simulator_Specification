@@ -193,6 +193,7 @@ func _place_taskbar_button(app_id: String, btn: Button) -> void:
 func _style_taskbar_button(app_id: String) -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	var btn: Button = taskbar_buttons[app_id]
+	btn.icon = _icon_for_app(app_id)
 	var title: String = str(window_manager.get_app_window(app_id).title) if window_manager.is_window_open(app_id) else app_id
 	if p.taskbar_position == "top":
 		btn.text = ""

@@ -51,9 +51,18 @@ func _ready() -> void:
 func set_title_icon(texture: Texture2D) -> void:
 	title_icon.texture = texture
 
+func refresh_title_icon() -> void:
+	if app_id == "":
+		return
+	var wm: DesktopWindowManager = get_node("/root/DesktopWindowManager")
+	var path: String = wm.app_icon_path(app_id)
+	if ResourceLoader.exists(path):
+		title_icon.texture = load(path)
+
 func _apply_os_visual() -> void:
 	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	refresh_title_icon()
 	_top_bar = p.taskbar_position == "top"
 	btn_minimize.icon = load(p.window_button_icons["minimize"])
 	btn_maximize.icon = load(p.window_button_icons["restore"] if _state == "maximized" else p.window_button_icons["maximize"])
