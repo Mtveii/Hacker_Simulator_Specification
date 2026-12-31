@@ -202,7 +202,7 @@ func _on_input_text_entered(text: String) -> void:
 			return
 		else:
 			var cmd_name: String = text.strip_edges().split(" ")[0]
-			_print_output("bash: %s: command not found\n" % [cmd_name], OUTPUT_ERROR)
+			_print_output(_unknown_command_error(cmd_name), OUTPUT_ERROR)
 			window_manager.play_sfx("command_error")
 			_scroll_to_bottom()
 			input_line.grab_focus()
@@ -341,6 +341,15 @@ func _clear_history() -> void:
 	history.clear()
 	_history_text = ""
 	_output_entries = 0
+
+func _unknown_command_error(cmd_name: String) -> String:
+	match _profile_id:
+		"windows":
+			return "%s : The term '%s' is not recognized as the name of a cmdlet, function, script file, or operable program.\n" % [cmd_name, cmd_name]
+		"macos":
+			return "zsh: command not found: %s\n" % [cmd_name]
+		_:
+			return "bash: %s: command not found\n" % [cmd_name]
 
 func _print_help() -> void:
 	_print_output("Built-in: pwd, ls, cd, cat, whoami, id, date, uname, hostname, uptime, clear, help, history", OUTPUT_SYSTEM)
