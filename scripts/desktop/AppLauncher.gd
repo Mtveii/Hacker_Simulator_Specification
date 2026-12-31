@@ -19,6 +19,8 @@ var app_list: Array[Dictionary] = [
 var _search: LineEdit = null
 var _apps_host: Control = null
 var _footer: HBoxContainer = null
+var _all_apps_btn: Button = null
+var _show_all_apps: bool = false
 
 func _ready() -> void:
 	visible = false
@@ -34,6 +36,8 @@ func _build_menu() -> void:
 		child.queue_free()
 
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	_show_all_apps = false
+	_all_apps_btn = null
 	custom_minimum_size = p.menu_window_size
 	size = p.menu_window_size
 	add_theme_stylebox_override("panel", _menu_box(p))
@@ -52,9 +56,10 @@ func _build_menu() -> void:
 		var all_btn: Button = Button.new()
 		all_btn.text = "Все приложения  ›"
 		all_btn.flat = true
-		all_btn.pressed.connect(func(): _search.text = "")
+		all_btn.pressed.connect(_toggle_all_apps)
 		all_btn.set_meta("dynamic", true)
 		menu_box.add_child(all_btn)
+		_all_apps_btn = all_btn
 		var rec_label: Label = Label.new()
 		rec_label.text = "Рекомендации"
 		rec_label.add_theme_font_size_override("font_size", 15)
@@ -100,26 +105,39 @@ func _app_icon(app_id: String) -> Texture2D:
 	var path: String = p.icon_dir + "/" + app_id + ".svg"
 	return load(path) if ResourceLoader.exists(path) else null
 
+func _toggle_all_apps() -> void:
+	_show_all_apps = not _show_all_apps
+	if _all_apps_btn != null:
+		_all_apps_btn.text = "‹ Назад" if _show_all_apps else "Все приложения  ›"
+	if _search != null:
+		_search.text = ""
+	_rebuild_apps()
+
 func _rebuild_apps() -> void:
 	if _apps_host == null:
 		return
 	for child in _apps_host.get_children():
 		child.queue_free()
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	var detailed: bool = p.id == "windows" and _show_all_apps
+	if _apps_host is GridContainer:
+		(_apps_host as GridContainer).columns = 2 if detailed else 3
 	var query: String = _search.text.strip_edges().to_lower() if _search != null else ""
 	for app in app_list:
 		if query != "" and not (query in str(app["title"]).to_lower() or query in str(app["id"]).to_lower()):
 			continue
 		var btn: Button = Button.new()
-		btn.text = ""
+		btn.text = str(app["title"]) if detailed else ""
 		btn.tooltip_text = str(app["title"])
 		btn.icon = _app_icon(str(app["id"]))
 		btn.flat = true
-		btn.icon_alignment = 0 if p.id == "linux" else 1
+		btn.icon_alignment = 0 if (p.id == "linux" or detailed) else 1
 		btn.vertical_icon_alignment = 1
-		btn.expand_icon = p.id != "linux"
+		btn.expand_icon = p.id != "linux" and not detailed
 		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		if p.id == "linux":
+		if detailed:
+			btn.custom_minimum_size = Vector2(180, 44)
+		elif p.id == "linux":
 			btn.custom_minimum_size = Vector2(56, 48)
 		elif p.id == "windows":
 			btn.custom_minimum_size = Vector2(76, 72)

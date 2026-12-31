@@ -13,6 +13,7 @@ extends Control
 @onready var dock_row: HBoxContainer = $Dock/DockRow
 
 var taskbar_buttons: Dictionary = {}
+var dock_settings_button: Button = null
 
 func _ready() -> void:
 	btn_app_launcher.pressed.connect(_on_app_launcher_pressed)
@@ -31,6 +32,15 @@ func _ready() -> void:
 	window_manager.set_sfx_volume(float(save_service.settings.get("volume", 50.0)))
 	visual_service.visual_profile_changed.connect(func(_id: String): _apply_visual())
 	_apply_visual()
+	_update_system_area()
+
+func _update_system_area() -> void:
+	var net: TextureRect = $Taskbar/TaskbarRow/NetIndicator
+	var volume: TextureRect = $Taskbar/TaskbarRow/VolumeIndicator
+	if net != null:
+		net.tooltip_text = "Внешняя сеть отключена (локальная среда)"
+	if volume != null:
+		volume.tooltip_text = "Громкость: %d%%" % [int(save_service.settings.get("volume", 50.0))]
 
 func _gui_input(event: InputEvent) -> void:
 	if app_launcher.visible and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -119,7 +129,28 @@ func _apply_visual() -> void:
 		dock_style.content_margin_bottom = 6.0
 		dock.get_node("DockBg").add_theme_stylebox_override("panel", dock_style)
 		btn_settings.custom_minimum_size = Vector2(0, 0)
+		_ensure_dock_settings_button()
+	if dock_settings_button != null:
+		dock_settings_button.visible = dock.visible
 	_restyle_taskbar_buttons()
+	_update_system_area()
+
+func _ensure_dock_settings_button() -> void:
+	if dock_settings_button != null:
+		return
+	var btn: Button = Button.new()
+	btn.text = ""
+	btn.icon = load("res://assets/icons/mac_settings.svg")
+	btn.icon_alignment = 1
+	btn.vertical_icon_alignment = 1
+	btn.expand_icon = true
+	btn.custom_minimum_size = Vector2(56, 56)
+	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	btn.tooltip_text = "Системные настройки"
+	btn.pressed.connect(_on_settings_pressed)
+	dock_row.add_child(btn)
+	_wire_dock_magnification(btn)
+	dock_settings_button = btn
 
 func _wire_dock_magnification(btn: Button) -> void:
 	if not dock.get_meta("magnification", false) or btn.has_meta("dock_magnification_wired"):
@@ -133,7 +164,7 @@ func _apply_dock_wave(hovered: Button) -> void:
 	var max_grow: float = 30.0
 	for i in range(dock_row.get_child_count()):
 		var b: Control = dock_row.get_child(i)
-		if not (b is Button):
+		if not (b is Button) or not b.visible:
 			continue
 		var growth: float = 0.0
 		if hovered != null:

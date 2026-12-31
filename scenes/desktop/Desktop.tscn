@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/desktop/Desktop.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/desktop/AppLauncher.gd" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/menu.svg" id="4_menu"]
 [ext_resource type="Texture2D" path="res://assets/icons/clock.svg" id="5_clock"]
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="6_settings"]
+[ext_resource type="Texture2D" path="res://assets/icons/browser_offline.svg" id="7_offline"]
+[ext_resource type="Texture2D" path="res://assets/icons/sound.svg" id="8_sound"]
 
 [node name="Desktop" type="Control"]
 anchors_preset = 15
@@ -113,6 +115,20 @@ text="12:00"
 theme_override_font_sizes/font_size=13
 
 metadata/os_role = "muted"
+[node name="NetIndicator" type="TextureRect" parent="Taskbar/TaskbarRow"]
+texture=ExtResource("7_offline")
+expand_mode=1
+stretch_mode=5
+custom_minimum_size=Vector2(16, 16)
+mouse_filter=0
+
+[node name="VolumeIndicator" type="TextureRect" parent="Taskbar/TaskbarRow"]
+texture=ExtResource("8_sound")
+expand_mode=1
+stretch_mode=5
+custom_minimum_size=Vector2(16, 16)
+mouse_filter=0
+
 [node name="BtnSettings" type="Button" parent="Taskbar/TaskbarRow"]
 text="Настройки"
 icon=ExtResource("6_settings")
