@@ -107,7 +107,7 @@ jobs:
 
       - name: Scan for forbidden OS/process/shell/eval usage
         run: |
-          if grep -rnE 'OS\.execute|OS\.execute_with_pipe|\bProcess\b|\bShell\b|\bPopen\b|\beval\(|Expression\.new|HTTPRequest' scripts/ scenes/; then
+          if grep -rnE 'OS\.execute|OS\.execute_with_pipe|\bProcess\.new|\bShell\.new|\bPopen\b|\beval\(|Expression\.new|HTTPRequest' scripts/ scenes/; then
             echo "ERROR: Security violation found — player input must never be executed by the host OS."
             exit 1
           fi

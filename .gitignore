@@ -28,5 +28,4 @@ Thumbs.db
 
 
 *.md
-!README.md
-!OS_VISUAL_PLAN.md
+!/*.md
