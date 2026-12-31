@@ -47,10 +47,10 @@ static func _static_init() -> void:
 			"wallpaper": "res://assets/wallpapers/desktop_default.webp",
 			"accent": Color(0.14, 0.65, 0.68, 1), "accent_dim": Color(0.09, 0.48, 0.51, 1),
 			"highlight": Color(0.965, 0.62, 0.043, 1),
-			"surface": Color(0.165, 0.184, 0.22, 1), "surface_light": Color(0.2, 0.227, 0.267, 1),
+			"surface": Color(0.96, 0.965, 0.97, 1), "surface_light": Color(0.898, 0.91, 0.925, 1),
 			"window_surface": Color(0.96, 0.965, 0.97, 1), "window_text": Color(0.13, 0.14, 0.16, 1),
-			"border": Color(0.239, 0.271, 0.314, 1), "text": Color(0.914, 0.918, 0.933, 1),
-			"text_muted": Color(0.541, 0.569, 0.612, 1), "taskbar_bg": Color(0.118, 0.133, 0.165, 0.95),
+			"border": Color(0.78, 0.8, 0.83, 1), "text": Color(0.13, 0.14, 0.16, 1),
+			"text_muted": Color(0.42, 0.45, 0.49, 1), "taskbar_bg": Color(0.118, 0.133, 0.165, 0.95),
 			"taskbar_position": "bottom_left", "menu_label": "Пуск",
 			"menu_icon": "res://assets/icons/menu.svg", "settings_label": "Настройки",
 			"settings_title": "Настройки системы",
@@ -62,7 +62,7 @@ static func _static_init() -> void:
 				"restore": "res://assets/icons/restore.svg",
 				"close": "res://assets/icons/close.svg"
 			},
-			"titlebar_bg": Color(0.2, 0.227, 0.267, 1), "prompt_color": Color(0.161, 0.678, 0.51, 1),
+			"titlebar_bg": Color(0.925, 0.935, 0.945, 1), "prompt_color": Color(0.161, 0.678, 0.51, 1),
 			"terminal_bg": Color(0.118, 0.133, 0.165, 1), "terminal_text": Color(0.914, 0.918, 0.933, 1), "terminal_error": Color(0.863, 0.149, 0.149, 1),
 			"corner_radius": 6, "icon_dir": "res://assets/icons/os/linux", "menu_window_size": Vector2(320, 430), "menu_placement": "bottom_left", "anim_name": "fade", "anim_open_seconds": 0.14, "magnification": false,
 			"description": "Linux Mint 22.3 / Cinnamon: тёмная нижняя панель, меню с боковой панелью и поиском, светлые окна Mint-Y с аква-акцентом, эффект плавного появления."

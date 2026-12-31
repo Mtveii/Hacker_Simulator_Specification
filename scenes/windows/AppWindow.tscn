@@ -45,8 +45,9 @@ mouse_filter=2
 unique_name_in_owner=true
 text="Окно"
 mouse_filter=2
-theme_override_colors/font_color=Color(0.914, 0.918, 0.933, 1)
 theme_override_font_sizes/font_size=13
+
+metadata/os_role = "window_text"
 
 [node name="Spacer" type="Control" parent="WindowFrame/FrameBox/Titlebar"]
 size_flags_horizontal=3

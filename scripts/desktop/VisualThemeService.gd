@@ -36,6 +36,8 @@ func _apply_role_to_tree(node: Node, p: OsVisualProfile) -> void:
 				c.add_theme_color_override(color_prop, p.text)
 			"terminal_text":
 				c.add_theme_color_override(color_prop, p.terminal_text)
+			"window_text":
+				c.add_theme_color_override(color_prop, p.window_text)
 			"prompt":
 				c.add_theme_color_override("font_color", p.prompt_color)
 			"":
@@ -82,10 +84,10 @@ func _build_theme(p: OsVisualProfile) -> Theme:
 	theme.set_stylebox("normal", "Button", _box(p.surface_light, p.border, 4))
 	theme.set_stylebox("hover", "Button", _box(p.surface_light.lerp(p.accent, 0.12), p.border, 4))
 	theme.set_stylebox("pressed", "Button", _box(p.accent, p.accent_dim, 4))
-	theme.set_stylebox("normal", "LineEdit", _box(Color(0.157, 0.176, 0.208, 1), p.border, 3))
+	theme.set_stylebox("normal", "LineEdit", _box(p.window_surface, p.border, 3))
 	theme.set_color("font_color", "Button", p.text)
 	theme.set_color("font_color", "Control", p.text)
-	theme.set_color("font_color", "LineEdit", p.text)
+	theme.set_color("font_color", "LineEdit", p.window_text)
 	return theme
 
 func _box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:

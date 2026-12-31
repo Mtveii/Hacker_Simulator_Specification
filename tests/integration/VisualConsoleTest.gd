@@ -31,7 +31,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 
 	var frame_sb: StyleBox = _window.get_node("WindowFrame").get_theme_stylebox("panel")
-	_check("VCT-01: window frame uses project theme", frame_sb is StyleBoxFlat and (frame_sb as StyleBoxFlat).bg_color == OsVisualProfile.get_profile("linux").titlebar_bg)
+	_check("VCT-01: window frame uses project theme", frame_sb is StyleBoxFlat and (frame_sb as StyleBoxFlat).bg_color == OsVisualProfile.get_profile("linux").window_surface)
 	_check("VCT-02: window has non-zero bounds", _window.size.x >= 400 and _window.size.y >= 300 and _window.content_area.size.x > 0 and _window.content_area.size.y > 0)
 	_check("VCT-03: wallpaper texture loaded", (_desktop.get_node("Background") as TextureRect).texture != null)
 

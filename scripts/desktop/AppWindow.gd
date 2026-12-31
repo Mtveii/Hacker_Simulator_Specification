@@ -97,7 +97,7 @@ func _apply_os_visual() -> void:
 
 func _window_box(p: OsVisualProfile) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = p.titlebar_bg
+	sb.bg_color = p.window_surface
 	sb.border_color = p.border
 	sb.border_width_left = 1
 	sb.border_width_top = 1
