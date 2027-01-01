@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <g transform="scale(1.8500)" fill="#0078d4">
-  <path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- icon: win_start -->
+  <defs>
+    <linearGradient id="winStart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4cc2ff"/>
+      <stop offset="1" stop-color="#1e90e8"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#winStart)">
+    <rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/>
+    <rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/>
+    <rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/>
+    <rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/>
   </g>
 </svg>

@@ -1,5 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect x="3" y="5" width="26" height="22" rx="3" fill="#171b23" stroke="#8a91a1" stroke-width="1.5"/>
-  <path d="M8 12 L12 16 L8 20" fill="none" stroke="#f67400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="15" y1="20" x2="24" y2="20" stroke="#e9eaf0" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- app icon: terminal -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#334155"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#bg)"/>
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="12.25" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5"/>
+  <g id="glyph-terminal" transform="translate(16 16) scale(1.33334)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+  </g>
 </svg>

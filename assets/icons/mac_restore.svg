@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-  <circle cx="12" cy="12" r="7" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
-  <path d="M9.5 10.5h4v4h-4zM11 9h4v4" fill="none" stroke="#004d0a" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- icon: mac_restore -->
+  <circle cx="12" cy="12" r="9" fill="#28c840" stroke="#1aab29" stroke-width="1"/>
+  <path d="M15 9 L9 15 M13.6 15 H9 V10.4" fill="none" stroke="#0b4b12" stroke-opacity="0.68" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
