@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/menu.svg" id="4_menu"]
 [ext_resource type="Texture2D" path="res://assets/icons/clock.svg" id="5_clock"]
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="6_settings"]
-[ext_resource type="Texture2D" path="res://assets/icons/browser_offline.svg" id="7_offline"]
+[ext_resource type="Texture2D" path="res://assets/icons/net_off.svg" id="7_offline"]
 [ext_resource type="Texture2D" path="res://assets/icons/sound.svg" id="8_sound"]
 
 [node name="Desktop" type="Control"]
@@ -109,12 +109,13 @@ texture=ExtResource("5_clock")
 expand_mode=1
 stretch_mode=5
 custom_minimum_size=Vector2(18, 18)
+mouse_filter=2
 
 [node name="ClockLabel" type="Label" parent="Taskbar/TaskbarRow"]
 text="12:00"
 theme_override_font_sizes/font_size=13
 
-metadata/os_role = "muted"
+metadata/os_role = "taskbar_text"
 [node name="NetIndicator" type="TextureRect" parent="Taskbar/TaskbarRow"]
 texture=ExtResource("7_offline")
 expand_mode=1
@@ -127,7 +128,7 @@ texture=ExtResource("8_sound")
 expand_mode=1
 stretch_mode=5
 custom_minimum_size=Vector2(16, 16)
-mouse_filter=0
+mouse_filter=2
 
 [node name="BtnSettings" type="Button" parent="Taskbar/TaskbarRow"]
 text="Настройки"

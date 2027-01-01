@@ -67,6 +67,20 @@ content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxFlat_toolbtn"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toolbtn_hover"]
+bg_color = Color(0, 0, 0, 0.07)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_left = 15
+corner_radius_bottom_right = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toolbtn_pressed"]
+bg_color = Color(0, 0, 0, 0.14)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_left = 15
+corner_radius_bottom_right = 15
+
 [node name="BrowserApp" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
@@ -121,8 +135,8 @@ icon = ExtResource("2_back")
 mouse_default_cursor_shape = 2
 tooltip_text = "Назад"
 theme_override_styles/normal = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn_pressed")
 
 [node name="BtnForward" type="Button" parent="ChromeUI/Toolbar/ToolRow"]
 unique_name_in_owner = true
@@ -133,8 +147,8 @@ icon = ExtResource("3_fwd")
 mouse_default_cursor_shape = 2
 tooltip_text = "Вперёд"
 theme_override_styles/normal = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn_pressed")
 
 [node name="BtnRefresh" type="Button" parent="ChromeUI/Toolbar/ToolRow"]
 unique_name_in_owner = true
@@ -144,8 +158,8 @@ icon = ExtResource("4_reload")
 mouse_default_cursor_shape = 2
 tooltip_text = "Обновить"
 theme_override_styles/normal = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn_pressed")
 
 [node name="BtnHome" type="Button" parent="ChromeUI/Toolbar/ToolRow"]
 unique_name_in_owner = true
@@ -155,8 +169,8 @@ icon = ExtResource("5_home")
 mouse_default_cursor_shape = 2
 tooltip_text = "Главная страница"
 theme_override_styles/normal = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn_pressed")
 
 [node name="AddressBar" type="LineEdit" parent="ChromeUI/Toolbar/ToolRow"]
 unique_name_in_owner = true
@@ -175,7 +189,7 @@ unique_name_in_owner = true
 texture = ExtResource("8_lock")
 expand_mode = 1
 stretch_mode = 5
-custom_minimum_size = Vector2(18, 18)
+custom_minimum_size = Vector2(16, 16)
 mouse_filter = 2
 
 [node name="BtnBookmark" type="Button" parent="ChromeUI/Toolbar/ToolRow"]
@@ -186,8 +200,8 @@ icon = ExtResource("6_star")
 mouse_default_cursor_shape = 2
 tooltip_text = "Добавить в закладки"
 theme_override_styles/normal = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toolbtn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toolbtn_pressed")
 
 [node name="BookmarksBar" type="PanelContainer" parent="ChromeUI"]
 unique_name_in_owner = true

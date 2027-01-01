@@ -38,6 +38,8 @@ func _apply_role_to_tree(node: Node, p: OsVisualProfile) -> void:
 				c.add_theme_color_override(color_prop, p.terminal_text)
 			"window_text":
 				c.add_theme_color_override(color_prop, p.window_text)
+			"taskbar_text":
+				c.add_theme_color_override(color_prop, p.taskbar_text)
 			"prompt":
 				c.add_theme_color_override("font_color", p.prompt_color)
 			"":

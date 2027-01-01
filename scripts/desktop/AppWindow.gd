@@ -63,21 +63,50 @@ func _apply_os_visual() -> void:
 	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	refresh_title_icon()
+	IconStyle.apply_filter(title_icon)
 	_top_bar = p.taskbar_position == "top"
 	btn_minimize.icon = load(p.window_button_icons["minimize"])
 	btn_maximize.icon = load(p.window_button_icons["restore"] if _state == "maximized" else p.window_button_icons["maximize"])
 	btn_close.icon = load(p.window_button_icons["close"])
-	var btn_size: Vector2 = Vector2(20, 20) if p.id == "macos" else (Vector2(46, 32) if p.id == "windows" else Vector2(32, 24))
-	btn_minimize.custom_minimum_size = btn_size
-	btn_maximize.custom_minimum_size = btn_size
-	btn_close.custom_minimum_size = btn_size
-	for b in [btn_minimize, btn_maximize, btn_close]:
-		b.icon_alignment = 1
-		b.vertical_icon_alignment = 1
-		b.expand_icon = true
+	var is_mac: bool = p.id == "macos"
+	var btn_size: Vector2 = Vector2(16, 16) if is_mac else (Vector2(46, 32) if p.id == "windows" else Vector2(32, 24))
+	var icon_color: Color = Color.WHITE if is_mac else p.window_text
+	var icon_size: int = 16 if is_mac else 14
+	var hover_box: StyleBoxFlat = StyleBoxFlat.new()
+	hover_box.corner_radius_top_left = 4
+	hover_box.corner_radius_top_right = 4
+	hover_box.corner_radius_bottom_left = 4
+	hover_box.corner_radius_bottom_right = 4
+	if p.id == "windows":
+		hover_box.bg_color = Color(1, 1, 1, 0.10)
+	elif p.id == "linux":
+		hover_box.bg_color = Color(0, 0, 0, 0.08)
+	else:
+		hover_box.bg_color = Color(1, 1, 1, 0)
+	var pressed_box: StyleBoxFlat = hover_box.duplicate() as StyleBoxFlat
+	if p.id == "windows":
+		pressed_box.bg_color = Color(1, 1, 1, 0.16)
+	elif p.id == "linux":
+		pressed_box.bg_color = Color(0, 0, 0, 0.16)
 	var close_hover: StyleBoxFlat = StyleBoxFlat.new()
-	close_hover.bg_color = Color(0.769, 0.169, 0.11, 1) if p.id == "windows" else Color(0.86, 0.25, 0.25, 0.85)
-	btn_close.add_theme_stylebox_override("hover", close_hover)
+	close_hover.bg_color = Color(0.769, 0.169, 0.11, 1) if p.id == "windows" else (Color(0.78, 0.18, 0.18, 0.96) if p.id == "linux" else Color(1, 1, 1, 0))
+	close_hover.corner_radius_top_left = 4
+	close_hover.corner_radius_top_right = 4
+	close_hover.corner_radius_bottom_left = 4
+	close_hover.corner_radius_bottom_right = 4
+	for b in [btn_minimize, btn_maximize, btn_close]:
+		b.custom_minimum_size = btn_size
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		b.add_theme_stylebox_override("hover", hover_box)
+		b.add_theme_stylebox_override("pressed", pressed_box)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		IconStyle.configure_icon_button(b, icon_size, icon_color)
+	if not is_mac:
+		btn_close.add_theme_stylebox_override("hover", close_hover)
+		btn_close.add_theme_stylebox_override("pressed", close_hover)
+		IconStyle.set_button_state_colors(btn_close, icon_color, Color.WHITE, Color.WHITE, icon_color)
 	var titlebar: HBoxContainer = %Titlebar
 	if p.window_controls_side == "left":
 		titlebar.move_child(btn_close, 0)

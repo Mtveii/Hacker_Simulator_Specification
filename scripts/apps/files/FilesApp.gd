@@ -14,9 +14,31 @@ var _file_icon: Texture2D = load("res://assets/icons/file.svg")
 
 func _ready() -> void:
 	tree.hide_root = true
+	tree.add_theme_constant_override("icon_max_width", 18)
+	tree.texture_filter = IconStyle.FILTER
 	tree.item_selected.connect(_on_tree_item_selected)
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	visual_service.visual_profile_changed.connect(func(_id: String): _refresh_icon_colors())
 	_build_virtual_fs()
 	_refresh_tree()
+
+func _icon_color() -> Color:
+	var visual_service: VisualThemeService = get_node("/root/VisualThemeService")
+	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
+	return p.window_text
+
+func _refresh_icon_colors() -> void:
+	var root: TreeItem = tree.get_root()
+	if root != null:
+		_apply_icon_color_recursive(root)
+
+func _apply_icon_color_recursive(item: TreeItem) -> void:
+	var color: Color = _icon_color()
+	var child: TreeItem = item.get_first_child()
+	while child != null:
+		child.set_icon_modulate(0, color)
+		_apply_icon_color_recursive(child)
+		child = child.get_next()
 
 func _build_virtual_fs() -> void:
 	virtual_fs = {
@@ -76,10 +98,12 @@ func _populate_tree(parent_item: TreeItem, parent_path: String, node: Dictionary
 		item.set_metadata(0, full_path)
 		if child.get("type", "") == "dir":
 			item.set_icon(0, _folder_icon)
+			item.set_icon_modulate(0, _icon_color())
 			var next_path: String = full_path if full_path.ends_with("/") else full_path + "/"
 			_populate_tree(item, next_path, child)
 		else:
 			item.set_icon(0, _file_icon)
+			item.set_icon_modulate(0, _icon_color())
 
 func _on_tree_item_selected(item: TreeItem = null, _column: int = 0) -> void:
 	if item == null:

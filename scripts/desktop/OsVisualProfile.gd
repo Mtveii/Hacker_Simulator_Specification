@@ -16,6 +16,7 @@ var border: Color
 var text: Color
 var text_muted: Color
 var taskbar_bg: Color
+var taskbar_text: Color
 var taskbar_position: String
 var menu_label: String
 var menu_icon: String
@@ -50,7 +51,7 @@ static func _static_init() -> void:
 			"surface": Color(0.96, 0.965, 0.97, 1), "surface_light": Color(0.898, 0.91, 0.925, 1),
 			"window_surface": Color(0.96, 0.965, 0.97, 1), "window_text": Color(0.13, 0.14, 0.16, 1),
 			"border": Color(0.78, 0.8, 0.83, 1), "text": Color(0.13, 0.14, 0.16, 1),
-			"text_muted": Color(0.42, 0.45, 0.49, 1), "taskbar_bg": Color(0.118, 0.133, 0.165, 0.95),
+			"text_muted": Color(0.42, 0.45, 0.49, 1), "taskbar_bg": Color(0.118, 0.133, 0.165, 0.95), "taskbar_text": Color(0.93, 0.94, 0.96, 1),
 			"taskbar_position": "bottom_left", "menu_label": "Пуск",
 			"menu_icon": "res://assets/icons/menu.svg", "settings_label": "Настройки",
 			"settings_title": "Настройки системы",
@@ -75,7 +76,7 @@ static func _static_init() -> void:
 			"surface": Color(0.125, 0.125, 0.133, 0.94), "surface_light": Color(0.169, 0.169, 0.176, 1),
 			"window_surface": Color(0.169, 0.169, 0.176, 0.96), "window_text": Color(0.955, 0.955, 0.965, 1),
 			"border": Color(0.314, 0.314, 0.329, 1), "text": Color(0.955, 0.955, 0.965, 1),
-			"text_muted": Color(0.647, 0.647, 0.671, 1), "taskbar_bg": Color(0.118, 0.133, 0.165, 0.9),
+			"text_muted": Color(0.647, 0.647, 0.671, 1), "taskbar_bg": Color(0.118, 0.133, 0.165, 0.9), "taskbar_text": Color(0.957, 0.957, 0.965, 1),
 			"taskbar_position": "bottom_center", "menu_label": "Пуск",
 			"menu_icon": "res://assets/icons/win_start.svg", "settings_label": "Параметры",
 			"settings_title": "Параметры",
@@ -100,7 +101,7 @@ static func _static_init() -> void:
 			"surface": Color(0.165, 0.165, 0.176, 0.9), "surface_light": Color(0.215, 0.215, 0.227, 1),
 			"window_surface": Color(0.21, 0.21, 0.225, 0.96), "window_text": Color(0.94, 0.94, 0.95, 1),
 			"border": Color(0.314, 0.314, 0.329, 1), "text": Color(0.941, 0.941, 0.949, 1),
-			"text_muted": Color(0.588, 0.588, 0.61, 1), "taskbar_bg": Color(0.92, 0.92, 0.94, 0.72),
+			"text_muted": Color(0.588, 0.588, 0.61, 1), "taskbar_bg": Color(0.92, 0.92, 0.94, 0.72), "taskbar_text": Color(0.11, 0.11, 0.13, 1),
 			"taskbar_position": "top", "menu_label": "Finder",
 			"menu_icon": "res://assets/icons/mac_apple.svg", "settings_label": "Системные настройки",
 			"settings_title": "Системные настройки",
@@ -136,6 +137,7 @@ static func _make(cfg: Dictionary) -> OsVisualProfile:
 	p.text = cfg["text"]
 	p.text_muted = cfg["text_muted"]
 	p.taskbar_bg = cfg["taskbar_bg"]
+	p.taskbar_text = cfg["taskbar_text"]
 	p.taskbar_position = str(cfg["taskbar_position"])
 	p.menu_label = str(cfg["menu_label"])
 	p.menu_icon = str(cfg["menu_icon"])

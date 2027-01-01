@@ -131,20 +131,50 @@ func _rebuild_apps() -> void:
 		btn.tooltip_text = str(app["title"])
 		btn.icon = _app_icon(str(app["id"]))
 		btn.flat = true
-		btn.icon_alignment = 0 if (p.id == "linux" or detailed) else 1
-		btn.vertical_icon_alignment = 1
-		btn.expand_icon = p.id != "linux" and not detailed
-		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		IconStyle.set_button_colors(btn, IconStyle.TILE_TINT)
+		var icon_max: int = 0
 		if detailed:
+			btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.custom_minimum_size = Vector2(180, 44)
+			icon_max = 24
 		elif p.id == "linux":
+			btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.custom_minimum_size = Vector2(56, 48)
+			icon_max = 32
 		elif p.id == "windows":
 			btn.custom_minimum_size = Vector2(76, 72)
+			icon_max = 44
 		else:
 			btn.custom_minimum_size = Vector2(84, 88)
+			icon_max = 64
+		IconStyle.configure_icon_button(btn, icon_max, IconStyle.TILE_TINT)
+		_style_launcher_button(btn, p)
 		btn.pressed.connect(func(app_id: String = app["id"], scene: String = app["scene"]): _open_app(app_id, scene))
 		_apps_host.add_child(btn)
+
+func _style_launcher_button(btn: Button, p: OsVisualProfile) -> void:
+	var normal: StyleBoxFlat = _launcher_button_box(Color(0, 0, 0, 0))
+	var hover: StyleBoxFlat = _launcher_button_box(Color(p.accent.r, p.accent.g, p.accent.b, 0.16))
+	var pressed: StyleBoxFlat = _launcher_button_box(Color(p.accent.r, p.accent.g, p.accent.b, 0.26))
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_stylebox_override("pressed", pressed)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+func _launcher_button_box(bg: Color) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.corner_radius_bottom_left = 6
+	sb.corner_radius_bottom_right = 6
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 4.0
+	sb.content_margin_bottom = 4.0
+	return sb
 
 func _menu_box(p: OsVisualProfile) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()

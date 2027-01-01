@@ -62,10 +62,21 @@ func _apply_visual() -> void:
 	taskbar.add_theme_stylebox_override("panel", _make_bar_style(p.taskbar_bg))
 	btn_app_launcher.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	btn_settings.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	var hover_bar: StyleBoxFlat = _bar_button_style(Color(1, 1, 1, 0.14) if _is_dark(p.taskbar_bg) else Color(0, 0, 0, 0.08))
+	var pressed_bar: StyleBoxFlat = _bar_button_style(Color(1, 1, 1, 0.22) if _is_dark(p.taskbar_bg) else Color(0, 0, 0, 0.14))
 	for b in [btn_app_launcher, btn_settings]:
-		b.icon_alignment = 1
-		b.vertical_icon_alignment = 1
-		b.expand_icon = true
+		b.add_theme_stylebox_override("hover", hover_bar)
+		b.add_theme_stylebox_override("pressed", pressed_bar)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		IconStyle.configure_icon_button(b, 0, p.taskbar_text)
+	var clock_icon: TextureRect = $Taskbar/TaskbarRow/ClockIcon
+	var net_icon: TextureRect = $Taskbar/TaskbarRow/NetIndicator
+	var volume_icon: TextureRect = $Taskbar/TaskbarRow/VolumeIndicator
+	IconStyle.set_indicator(clock_icon, p.taskbar_text)
+	IconStyle.set_indicator(net_icon, p.taskbar_text)
+	IconStyle.set_indicator(volume_icon, p.taskbar_text)
 	var btn_h: int = 18 if p.taskbar_position == "top" else 24
 	btn_app_launcher.custom_minimum_size = Vector2(84, btn_h)
 	btn_settings.custom_minimum_size = Vector2(84, btn_h)
@@ -115,6 +126,7 @@ func _apply_visual() -> void:
 			$Taskbar/TaskbarRow/Spacer.visible = true
 	window_manager.set_taskbar_height(40 if p.taskbar_position == "top" else (48 if p.taskbar_position == "bottom_center" else 44))
 	dock.visible = p.taskbar_position == "top"
+	btn_settings.visible = not dock.visible
 	dock.set_meta("magnification", p.magnification)
 	dock.set_meta("magnify_scale", 1.35 if p.magnification else 1.0)
 	if dock.visible:
@@ -140,10 +152,10 @@ func _ensure_dock_settings_button() -> void:
 		return
 	var btn: Button = Button.new()
 	btn.text = ""
-	btn.icon = load("res://assets/icons/mac_settings.svg")
-	btn.icon_alignment = 1
-	btn.vertical_icon_alignment = 1
-	btn.expand_icon = true
+	btn.icon = _icon_for_app("settings")
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	IconStyle.configure_icon_button(btn, 0, IconStyle.TILE_TINT)
 	btn.custom_minimum_size = Vector2(56, 56)
 	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	btn.tooltip_text = "Системные настройки"
@@ -182,6 +194,22 @@ func _make_bar_style(bg: Color) -> StyleBoxFlat:
 	sb.content_margin_top = 1.0
 	sb.content_margin_bottom = 1.0
 	return sb
+
+func _bar_button_style(hover_bg: Color) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = hover_bg
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
+	sb.content_margin_left = 0.0
+	sb.content_margin_right = 0.0
+	sb.content_margin_top = 0.0
+	sb.content_margin_bottom = 0.0
+	return sb
+
+func _is_dark(c: Color) -> bool:
+	return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) < 0.5
 
 func _update_clock() -> void:
 	var now: Dictionary = Time.get_datetime_dict_from_system()
@@ -229,6 +257,7 @@ func _style_taskbar_button(app_id: String) -> void:
 	var p: OsVisualProfile = OsVisualProfile.get_profile(visual_service.current_profile_id)
 	var btn: Button = taskbar_buttons[app_id]
 	btn.icon = _icon_for_app(app_id)
+	IconStyle.set_button_colors(btn, IconStyle.TILE_TINT)
 	var title: String = str(window_manager.get_app_window(app_id).title) if window_manager.is_window_open(app_id) else app_id
 	if p.taskbar_position == "top":
 		btn.text = ""
@@ -290,9 +319,10 @@ func _update_taskbar_button_style(app_id: String) -> void:
 		(sb as StyleBoxFlat).content_margin_bottom = 2.0
 	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_color_override("font_color", p.accent if active else p.text)
-	btn.icon_alignment = 1
-	btn.vertical_icon_alignment = 1
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	btn.expand_icon = true
+	IconStyle.apply_filter(btn)
 
 func _save_mission_state() -> void:
 	if save_service.active_mission_id != "":

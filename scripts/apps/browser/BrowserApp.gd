@@ -24,7 +24,14 @@ var history_index: int = -1
 var current_page_id: String = ""
 var bookmarks: Array[String] = ["browser_index"]
 
+const TOOLBAR_ICON: Color = Color(0.373, 0.388, 0.408, 1)
+const TOOLBAR_ICON_HOVER: Color = Color(0.125, 0.129, 0.141, 1)
+const TOOLBAR_ICON_DISABLED: Color = Color(0.396, 0.416, 0.439, 1)
+
+@onready var security_icon: TextureRect = %SecurityIcon
+
 func _ready() -> void:
+	_setup_toolbar_icons()
 	btn_back.pressed.connect(_on_back_pressed)
 	btn_forward.pressed.connect(_on_forward_pressed)
 	btn_refresh.pressed.connect(_on_refresh_pressed)
@@ -35,6 +42,12 @@ func _ready() -> void:
 	_load_pages()
 	_rebuild_bookmarks_bar()
 	_open_page("browser_index")
+
+func _setup_toolbar_icons() -> void:
+	for btn in [btn_back, btn_forward, btn_refresh, btn_home]:
+		IconStyle.configure_icon_button(btn, 18, TOOLBAR_ICON, TOOLBAR_ICON_HOVER, TOOLBAR_ICON_HOVER, TOOLBAR_ICON_DISABLED)
+	IconStyle.configure_icon_button(btn_bookmark, 18, TOOLBAR_ICON, TOOLBAR_ICON_HOVER, TOOLBAR_ICON_HOVER, TOOLBAR_ICON_DISABLED)
+	IconStyle.set_indicator(security_icon, TOOLBAR_ICON)
 
 func _load_pages() -> void:
 	var dir: DirAccess = DirAccess.open("res://data/browser/")
@@ -208,6 +221,10 @@ func _btn_update() -> void:
 	btn_bookmark.disabled = current_page_id == ""
 	var is_bookmarked: bool = current_page_id != "" and current_page_id in bookmarks
 	btn_bookmark.icon = load("res://assets/icons/browser_star_on.svg" if is_bookmarked else "res://assets/icons/browser_star.svg")
+	if is_bookmarked:
+		IconStyle.set_button_state_colors(btn_bookmark, IconStyle.TILE_TINT, IconStyle.TILE_TINT, IconStyle.TILE_TINT, IconStyle.TILE_TINT)
+	else:
+		IconStyle.set_button_state_colors(btn_bookmark, TOOLBAR_ICON, TOOLBAR_ICON_HOVER, TOOLBAR_ICON_HOVER, TOOLBAR_ICON_DISABLED)
 	btn_bookmark.tooltip_text = "Удалить из закладок" if is_bookmarked else "Добавить в закладки"
 
 func open_page(page_id: String) -> void:

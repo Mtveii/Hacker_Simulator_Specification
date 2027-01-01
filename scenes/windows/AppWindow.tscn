@@ -37,6 +37,7 @@ theme_override_constants/separation=4
 [node name="TitleIcon" type="TextureRect" parent="WindowFrame/FrameBox/Titlebar"]
 unique_name_in_owner=true
 custom_minimum_size=Vector2(20, 20)
+size_flags_vertical = 4
 expand_mode=1
 stretch_mode=5
 mouse_filter=2
