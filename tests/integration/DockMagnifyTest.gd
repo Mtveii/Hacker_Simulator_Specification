@@ -30,7 +30,7 @@ func _run_all() -> void:
 			continue
 		var s: String = f.get_as_text()
 		f.close()
-		_check("DMG-01 [%s]: no background fill rect" % [app], not s.contains("<rect") and s.contains("<path"))
+		_check("DMG-01 [%s]: macOS app icon is a valid rounded tile" % [app], s.contains('width="64" height="64" viewBox="0 0 64 64"') and s.contains('<rect x="4" y="4" width="56" height="56"') and s.contains('<g id="glyph-'))
 
 	for app in ["terminal", "freelance", "browser"]:
 		wm.open_window(app, "res://scenes/apps/%s/%sApp.tscn" % [app, app.capitalize()], app)

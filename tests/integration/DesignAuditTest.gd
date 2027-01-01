@@ -62,7 +62,7 @@ func _run_all() -> void:
 		await get_tree().process_frame
 
 	_check("DA-ICON: all app icons exist and non-empty", _icons_ok())
-	_check("DA-ICON: transparent solid glyphs, uniform scale", _icons_uniform())
+	_check("DA-ICON: 64x64 rounded tiles on a uniform grid", _icons_uniform())
 	_check("DA-UI: no neon/matrix colors", _no_neon())
 
 	get_tree().root.remove_child(desktop)
@@ -86,15 +86,17 @@ func _icons_uniform() -> bool:
 	for os_id in ["linux", "windows", "macos"]:
 		for app in ["terminal", "freelance", "browser", "mail", "files", "settings"]:
 			var f: FileAccess = FileAccess.open("res://assets/icons/os/%s/%s.svg" % [os_id, app], FileAccess.READ)
+			if f == null:
+				return false
 			var s: String = f.get_as_text()
 			f.close()
-			if s.contains("<rect") or s.contains("stroke=") or not s.contains("<path"):
+			if not s.contains('width="64" height="64" viewBox="0 0 64 64"') or not s.contains('<rect x="4" y="4" width="56" height="56"') or not s.contains('<g id="glyph-') or not s.contains('stroke="#ffffff"'):
 				return false
 			var rx: RegEx = RegEx.new()
 			rx.compile("transform=\"([^\"]+)\"")
 			var m: RegExMatch = rx.search(s)
 			transforms.append(m.get_string(1) if m != null else "NONE")
-	return transforms.all(func(t): return t == transforms[0])
+	return transforms.size() == 18 and transforms.all(func(t): return t == transforms[0])
 
 func _no_neon() -> bool:
 	var c: Color = get_tree().root.theme.get_color("accent_orange", "Control")

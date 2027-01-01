@@ -22,10 +22,11 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 
-	_check("ICL-01: settings icon is a gear", _is_gear("res://assets/icons/settings.svg"))
-	_check("ICL-02: no gray background on app icons", _icons_transparent())
+	_check("ICL-01: settings icon is a Lucide-style gear", _is_gear("res://assets/icons/settings.svg"))
+	_check("ICL-02: symbolic icons are uniform 24x24 white-stroke glyphs", _symbolic_icons_uniform())
 	_check("ICL-03: macOS settings icon in Dock is gear", _is_gear("res://assets/icons/mac_settings.svg"))
 	_check("ICL-04: Windows Start icon is modern 4-pane", _is_win_start("res://assets/icons/win_start.svg"))
+	_check("ICL-04b: macOS settings app tile carries the gear glyph", _tile_has_glyph("res://assets/icons/os/macos/settings.svg", "settings"))
 
 	for os_id in ["linux", "windows", "macos"]:
 		visual.apply(os_id)
@@ -51,6 +52,7 @@ func _run_all() -> void:
 			var dock_row: HBoxContainer = desktop.get_node("Dock/DockRow")
 			_check("ICL-10 [macos]: Dock at bottom and enlarged", dock.position.y > vp.y - 120 and dock_row.get_child(0).custom_minimum_size.x >= 54)
 			_check("ICL-11 [macos]: Dock icon magnification enabled", dock.has_meta("magnify_scale") and float(dock.get_meta("magnify_scale")) > 1.1)
+			_check("ICL-12 [macos]: Dock settings button uses macOS settings app tile", desktop.dock_settings_button != null and desktop.dock_settings_button.icon != null and desktop.dock_settings_button.icon.resource_path == "res://assets/icons/os/macos/settings.svg")
 		wm.close_window("terminal")
 		wm.close_window("files")
 		await get_tree().process_frame
@@ -63,34 +65,38 @@ func _run_all() -> void:
 	finished = true
 
 func _is_gear(path: String) -> bool:
-	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		return false
-	var s: String = f.get_as_text()
-	f.close()
-	return s.contains("<path") and not s.contains("<circle") and s.count(".") >= 20
+	var s: String = _read_icon(path)
+	return s.contains('viewBox="0 0 24 24"') and s.contains('stroke="#ffffff"') and s.contains("M9.671 4.136") and s.contains('<circle cx="12" cy="12" r="3"')
 
 func _is_win_start(path: String) -> bool:
+	var s: String = _read_icon(path)
+	return s.count("<rect") >= 4 and s.contains('viewBox="0 0 24 24"') and s.contains("<linearGradient")
+
+func _symbolic_icons_uniform() -> bool:
+	var names: Array = ["menu", "clock", "sound", "net_off", "browser_back", "browser_forward", "browser_reload", "browser_home", "browser_lock", "browser_star", "file", "folder", "minimize", "maximize", "restore", "close", "win_minimize", "win_maximize", "win_close", "settings", "win_settings", "mac_settings"]
+	for icon_name in names:
+		var s: String = _read_icon("res://assets/icons/%s.svg" % [icon_name])
+		if s == "":
+			return false
+		if not s.contains('width="24" height="24" viewBox="0 0 24 24"'):
+			return false
+		if not s.contains('fill="none"') or not s.contains('stroke="#ffffff"'):
+			return false
+		if s.contains('fill="#'):
+			return false
+	return true
+
+func _tile_has_glyph(path: String, glyph: String) -> bool:
+	var s: String = _read_icon(path)
+	return s != "" and s.contains('viewBox="0 0 64 64"') and s.contains('<g id="glyph-%s"' % [glyph]) and s.contains('stroke="#ffffff"')
+
+func _read_icon(path: String) -> String:
 	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		return false
+		return ""
 	var s: String = f.get_as_text()
 	f.close()
-	return s.count("<rect") >= 4 or (s.contains("<path") and (s.count("M") + s.count("m")) >= 4 and "#0078d4" in s)
-
-func _icons_transparent() -> bool:
-	var dir: DirAccess = DirAccess.open("res://assets/icons")
-	for f in dir.get_files():
-		if not f.ends_with(".svg"):
-			continue
-		var file: FileAccess = FileAccess.open("res://assets/icons/" + f, FileAccess.READ)
-		var text: String = file.get_as_text()
-		file.close()
-		if "<rect" in text and 'fill="#' in text.split("<rect")[1].split(">")[0]:
-			var rect_tag: String = text.split("<rect")[1].split(">")[0]
-			if "width=\"32\"" in rect_tag or "width=\"64\"" in rect_tag:
-				return false
-	return true
+	return s
 
 func _win_start_structure(launcher: Control) -> bool:
 	var text: String = ""
