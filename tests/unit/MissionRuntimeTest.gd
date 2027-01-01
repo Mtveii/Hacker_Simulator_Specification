@@ -20,10 +20,16 @@ func _ready() -> void:
 	var mission: Dictionary = repository.load_mission("res://data/missions/repo_clone_basics.json")
 	if mission == {}:
 		print("FAIL: could not load mission")
+		_free_nodes()
 		return
 
 	_run_all()
 	_print_summary()
+	_free_nodes()
+
+func _free_nodes() -> void:
+	repository.free()
+	runtime.free()
 
 func _run_all() -> void:
 	# Запускаем миссию для профиля linux
@@ -146,6 +152,7 @@ func _run_all() -> void:
 	runtime2.variables = saved_variables.duplicate()
 	var r15 := evaluator.evaluate("git status", tokenizer, matcher, runtime2, true)
 	_check("MRT-15: future step rejected after restore", not r15.get("accepted", false))
+	runtime2.free()
 
 func _check(name: String, ok: bool) -> void:
 	if ok:

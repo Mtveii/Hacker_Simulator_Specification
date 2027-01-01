@@ -68,6 +68,7 @@ func _run_all() -> void:
 		seen_win_control_sides.append(win.get_node("WindowFrame/FrameBox/Titlebar/BtnClose").get_index())
 		var freelance: Control = load("res://scenes/apps/freelance/FreelanceApp.tscn").instantiate()
 		get_tree().root.add_child(freelance)
+		freelance.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		freelance.size = Vector2(760, 480)
 		await get_tree().process_frame
 		await get_tree().process_frame

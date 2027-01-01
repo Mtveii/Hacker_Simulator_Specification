@@ -48,12 +48,15 @@ func _assets_ok() -> bool:
 func _mission_json_ok() -> bool:
 	var repo: MissionRepository = MissionRepository.new()
 	var mission: Dictionary = repo.load_mission("res://data/missions/repo_clone_basics.json")
-	return mission.get("id", "") == "repo_clone_basics"
+	var ok: bool = mission.get("id", "") == "repo_clone_basics"
+	repo.free()
+	return ok
 
 func _save_json_ok() -> bool:
 	var svc: SaveService = SaveService.new()
 	var f: FileAccess = FileAccess.open("user://audit_save_probe.json", FileAccess.WRITE)
 	if f == null:
+		svc.free()
 		return false
 	f.store_string("{\"save_version\": 1, \"terminal_profile\": \"windows\"}")
 	f.close()
@@ -71,6 +74,7 @@ func _save_json_ok() -> bool:
 	var da: DirAccess = DirAccess.open("user://")
 	if da != null:
 		da.remove("audit_save_probe.json")
+	svc.free()
 	return loaded.get("terminal_profile", "") == "windows"
 
 func _window_content_ok() -> bool:
@@ -102,29 +106,35 @@ func _quoted_separator_ok() -> bool:
 func _materials_ok() -> bool:
 	var repo: MissionRepository = MissionRepository.new()
 	repo.load_all_missions()
-	if repo.get_all_missions().size() < 3:
-		return false
-	for m in repo.get_all_missions():
-		var materials: Dictionary = m.get("materials", {})
-		for mail_id in materials.get("mail_ids", []):
-			if not FileAccess.file_exists("res://data/mail/%s.json" % [mail_id]):
-				return false
-		for page_id in materials.get("browser_pages", []):
-			if not FileAccess.file_exists("res://data/browser/%s.json" % [page_id]):
-				return false
-	return true
+	var ok: bool = repo.get_all_missions().size() >= 3
+	if ok:
+		for m in repo.get_all_missions():
+			var materials: Dictionary = m.get("materials", {})
+			for mail_id in materials.get("mail_ids", []):
+				if not FileAccess.file_exists("res://data/mail/%s.json" % [mail_id]):
+					ok = false
+			for page_id in materials.get("browser_pages", []):
+				if not FileAccess.file_exists("res://data/browser/%s.json" % [page_id]):
+					ok = false
+	repo.free()
+	return ok
 
 func _state_value_change_ok() -> bool:
 	var repo: MissionRepository = MissionRepository.new()
 	var runtime: MissionRuntime = MissionRuntime.new()
 	if not runtime.start_mission("repo_rollback", "linux", repo):
+		runtime.free()
+		repo.free()
 		return false
 	var evaluator: CommandEvaluator = CommandEvaluator.new()
 	var tok: CommandTokenizer = CommandTokenizer.new()
 	var matcher: CommandMatcher = CommandMatcher.new()
 	evaluator.evaluate("git log --oneline -5", tok, matcher, runtime, true)
 	evaluator.evaluate("git reset --hard a1b2c3d", tok, matcher, runtime, true)
-	return str(runtime.variables.get("current_commit", "")) == "a1b2c3d"
+	var ok: bool = str(runtime.variables.get("current_commit", "")) == "a1b2c3d"
+	runtime.free()
+	repo.free()
+	return ok
 
 func _security_scan_ok() -> bool:
 	var count: int = 0
@@ -152,7 +162,10 @@ func _runtime_evaluator_ok() -> bool:
 	var tok: CommandTokenizer = CommandTokenizer.new()
 	var matcher: CommandMatcher = CommandMatcher.new()
 	var result: Dictionary = runtime.evaluate_command("git clone https://git.local/northstar/demo-app.git", tok, matcher, true)
-	return result.get("accepted", false) and runtime.get_current_step().get("id", "") == "enter_project_directory"
+	var ok: bool = result.get("accepted", false) and runtime.get_current_step().get("id", "") == "enter_project_directory"
+	runtime.free()
+	repo.free()
+	return ok
 
 func _one_of_partial_ok() -> bool:
 	var matcher: CommandMatcher = CommandMatcher.new()
@@ -170,6 +183,7 @@ func _corrupt_save_ok() -> bool:
 		probe.close()
 	var f: FileAccess = FileAccess.open("user://save.json", FileAccess.WRITE)
 	if f == null:
+		svc.free()
 		return false
 	f.store_string("{\"save_version\": 1, \"completed_missions\": 42, \"settings\": \"bad\", \"terminal_profile\": \"unknown\"}")
 	f.close()
@@ -177,6 +191,7 @@ func _corrupt_save_ok() -> bool:
 	var restore: FileAccess = FileAccess.open("user://save.json", FileAccess.WRITE)
 	restore.store_string(backup)
 	restore.close()
+	svc.free()
 	return loaded.get("completed_missions", []) is Array and loaded.get("settings", {}) is Dictionary and loaded.get("terminal_profile", "") == "linux"
 
 func _check(name: String, ok: bool) -> void:

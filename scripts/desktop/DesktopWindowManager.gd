@@ -48,6 +48,9 @@ func set_taskbar_height(height: int) -> void:
 			windows[app_id].maximize_area()
 
 func play_sfx(sound_id: String) -> void:
+	# Headless runs have no audio device; skipping playback also avoids dangling playbacks at exit.
+	if DisplayServer.get_name() == "headless":
+		return
 	if _sound_players.has(sound_id):
 		var player: AudioStreamPlayer = _sound_players[sound_id]
 		player.play()

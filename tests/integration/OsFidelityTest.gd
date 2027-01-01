@@ -19,6 +19,7 @@ func _run_all() -> void:
 
 	var settings: Control = load("res://scenes/apps/settings/SettingsApp.tscn").instantiate()
 	get_tree().root.add_child(settings)
+	settings.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	settings.size = Vector2(820, 560)
 	await get_tree().process_frame
 	await get_tree().process_frame

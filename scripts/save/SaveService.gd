@@ -36,7 +36,11 @@ func load() -> Dictionary:
 	if text == "":
 		return {}
 
+	# Corrupted save data is handled as a normal empty-save fallback; silence the parser's engine error.
+	var print_errors: bool = Engine.print_error_messages
+	Engine.print_error_messages = false
 	var parsed: Variant = JSON.parse_string(text)
+	Engine.print_error_messages = print_errors
 	if parsed == null or not (parsed is Dictionary):
 		return {}
 

@@ -9,6 +9,7 @@ func _ready() -> void:
 	save_service = SaveService.new()
 	_run_all()
 	_print_summary()
+	save_service.free()
 
 func _run_all() -> void:
 	# SS-01: Сохранение и загрузка профиля

@@ -19,10 +19,14 @@ func _ready() -> void:
 	var mission: Dictionary = repository.load_mission("res://data/missions/repo_clone_basics.json")
 	if mission == {}:
 		print("FAIL: could not load mission for QA tests")
+		repository.free()
+		runtime.free()
 		return
 
 	_run_all()
 	_print_summary()
+	repository.free()
+	runtime.free()
 
 func _run_all() -> void:
 	# QA-01: Неверная команда не продвигает шаг
@@ -49,18 +53,21 @@ func _run_all() -> void:
 		var rt: MissionRuntime = MissionRuntime.new()
 		var ok_p: bool = rt.start_mission("repo_clone_basics", pid, repository)
 		_check("QA-04: profile %s supports mission 1" % [pid], ok_p)
+		rt.free()
 
 	# QA-05: Миссия 2 поддерживает все профили
 	for pid in ["linux", "windows", "macos"]:
 		var rt: MissionRuntime = MissionRuntime.new()
 		var ok_p: bool = rt.start_mission("repo_rollback", pid, repository)
 		_check("QA-05: profile %s supports mission 2" % [pid], ok_p)
+		rt.free()
 
 	# QA-06: Миссия 3 поддерживает все профили
 	for pid in ["linux", "windows", "macos"]:
 		var rt: MissionRuntime = MissionRuntime.new()
 		var ok_p: bool = rt.start_mission("deploy_staging", pid, repository)
 		_check("QA-06: profile %s supports mission 3" % [pid], ok_p)
+		rt.free()
 
 	# QA-07: Длинный ввод не крашит
 	var long_input: String = "aaaaaaaaaa"
