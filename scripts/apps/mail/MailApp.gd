@@ -65,12 +65,16 @@ func _on_mail_selected(index: int) -> void:
 	# Ссылки
 	var children: Array = view_links.get_children()
 	for child in children:
+		view_links.remove_child(child)
 		child.queue_free()
 	var links: Array = mail.get("links", [])
 	for link in links:
 		var btn: Button = Button.new()
 		btn.text = link.get("label", "")
-		btn.custom_minimum_size = Vector2(160, 30)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(180, 30)
+		btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		btn.add_theme_font_size_override("font_size", 13)
 		btn.pressed.connect(func(url: String = link.get("url", "")): _on_link_clicked(url))
 		view_links.add_child(btn)
 

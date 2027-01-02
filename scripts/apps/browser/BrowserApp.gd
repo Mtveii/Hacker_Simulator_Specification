@@ -103,13 +103,13 @@ func _open_url(raw_url: String, push: bool = true) -> void:
 
 func _chrome_offline_page(url: String, host: String) -> String:
 	var code: String = "ERR_INTERNET_DISCONNECTED"
-	return "[center][img=64]res://assets/icons/browser_offline.svg[/img]\n\n[b][size=18]Не удалось подключиться к сайту[/b][/size]\n\nПри проверке адреса [b]%s[/b] возникла ошибка: [color=#5f6368]%s[/color]\n\nПроверьте подключение к сети.\n\n[color=#5f6368]В этой виртуальной ОС внешний интернет отключён. Доступны только локальные игровые страницы.[/color]\n\n[color=#1a73e8][url=local://browser_index]Открыть локальную базу знаний[/url][/color][/center]" % [_escape_bbcode(host), code]
+	return "[center][img=64]res://assets/icons/browser_offline.svg[/img]\n\n[b][font_size=18]Не удалось подключиться к сайту[/font_size][/b]\n\nПри проверке адреса [b]%s[/b] возникла ошибка: [color=#5f6368]%s[/color]\n\nПроверьте подключение к сети.\n\n[color=#5f6368]В этой виртуальной ОС внешний интернет отключён. Доступны только локальные игровые страницы.[/color]\n\n[color=#1a73e8][url=local://browser_index]Открыть локальную базу знаний[/url][/color][/center]" % [_escape_bbcode(host), code]
 
 func _show_not_found(page_id: String) -> void:
 	current_page_id = ""
 	address_bar.text = "local://%s" % [page_id]
 	tab_label.text = "Страница не найдена"
-	page_view.text = "[center][img=64]res://assets/icons/browser_offline.svg[/img]\n\n[b][size=18]Страница не найдена[/b][/size]\n\n[color=#5f6368]local://%s[/color]\n\n[color=#1a73e8][url=local://browser_index]Вернуться на главную[/url][/color][/center]" % [_escape_bbcode(page_id)]
+	page_view.text = "[center][img=64]res://assets/icons/browser_offline.svg[/img]\n\n[b][font_size=18]Страница не найдена[/font_size][/b]\n\n[color=#5f6368]local://%s[/color]\n\n[color=#1a73e8][url=local://browser_index]Вернуться на главную[/url][/color][/center]" % [_escape_bbcode(page_id)]
 	_btn_update()
 
 func _host_of(url: String) -> String:
@@ -162,6 +162,7 @@ func _on_bookmark_pressed() -> void:
 
 func _rebuild_bookmarks_bar() -> void:
 	for child in bookmarks_bar.get_children():
+		bookmarks_bar.remove_child(child)
 		child.queue_free()
 	for entry in bookmarks:
 		var title: String = ""
@@ -175,6 +176,7 @@ func _rebuild_bookmarks_bar() -> void:
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.tooltip_text = entry.substr(LOCAL_MARKER.length()) if entry.begins_with(LOCAL_MARKER) else "local://%s" % [entry]
 		btn.add_theme_color_override("font_color", Color(0.102, 0.451, 0.91, 1))
+		btn.add_theme_font_size_override("font_size", 12)
 		var captured: String = entry
 		btn.pressed.connect(func(): _render_entry(captured, false))
 		bookmarks_bar.add_child(btn)
@@ -232,8 +234,8 @@ func open_page(page_id: String) -> void:
 
 func _html_to_bbcode(html: String) -> String:
 	var text: String = html.replace("[", "&#91;").replace("]", "&#93;")
-	text = text.replace("<h1>", "[b][size=18]").replace("</h1>", "[/size][/b]\n")
-	text = text.replace("<h2>", "[b][size=16]").replace("</h2>", "[/size][/b]\n")
+	text = text.replace("<h1>", "[b][font_size=18]").replace("</h1>", "[/font_size][/b]\n")
+	text = text.replace("<h2>", "[b][font_size=16]").replace("</h2>", "[/font_size][/b]\n")
 	text = text.replace("<p>", "").replace("</p>", "\n\n")
 	text = text.replace("<ul>", "").replace("</ul>", "\n")
 	text = text.replace("<li>", "• ").replace("</li>", "\n")

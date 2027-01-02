@@ -18,7 +18,7 @@ func _run_all() -> void:
 	var markup: String = browser._html_to_bbcode("<p>Literal [b]bold[/b] and [url=http://x]link[/url]</p>")
 	_check("CSF-01: BBCode-like brackets in HTML escaped", not ("[b]bold" in markup) and "&#91;b&#93;bold&#91;/b&#93;" in markup)
 	var normal: String = browser._html_to_bbcode('<h1>Title</h1><a href="local://browser_index">Home</a>')
-	_check("CSF-02: supported HTML still converts", "[b][size=18]Title" in normal and "[url=local://browser_index]Home[/url]" in normal)
+	_check("CSF-02: supported HTML still converts", "[b][font_size=18]Title" in normal and "[url=local://browser_index]Home[/url]" in normal)
 	get_tree().root.remove_child(browser)
 	browser.free()
 

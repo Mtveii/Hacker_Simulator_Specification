@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+﻿[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/apps/files/FilesApp.gd" id="1"]
 
@@ -14,11 +14,15 @@ script=ExtResource("1")
 anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
+offset_left=12.0
+offset_top=12.0
+offset_right=-12.0
+offset_bottom=-12.0
 grow_horizontal=2
 grow_vertical=2
 
 [node name="TreePanel" type="VBoxContainer" parent="HSplit"]
-custom_minimum_size=Vector2(250, 0)
+custom_minimum_size=Vector2(230, 0)
 
 [node name="TreeLabel" type="Label" parent="HSplit/TreePanel"]
 text="Виртуальные файлы"
@@ -41,6 +45,8 @@ theme_override_constants/separation=6
 
 [node name="ViewPath" type="Label" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
+clip_text=true
+text_overrun_behavior=3
 theme_override_font_sizes/font_size=13
 
 metadata/os_role = "muted"

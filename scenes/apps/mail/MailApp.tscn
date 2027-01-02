@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+﻿[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/apps/mail/MailApp.gd" id="1"]
 
@@ -14,11 +14,15 @@ script=ExtResource("1")
 anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
+offset_left=12.0
+offset_top=12.0
+offset_right=-12.0
+offset_bottom=-12.0
 grow_horizontal=2
 grow_vertical=2
 
 [node name="ListPanel" type="VBoxContainer" parent="HSplit"]
-custom_minimum_size=Vector2(280, 0)
+custom_minimum_size=Vector2(240, 0)
 
 [node name="ListLabel" type="Label" parent="HSplit/ListPanel"]
 text="Почта"
@@ -36,7 +40,7 @@ size_flags_vertical=3
 custom_minimum_size=Vector2(0, 180)
 
 [node name="ViewPanel" type="VBoxContainer" parent="HSplit"]
-custom_minimum_size=Vector2(380, 0)
+custom_minimum_size=Vector2(360, 0)
 theme_override_constants/separation=6
 
 [node name="ViewHeader" type="HBoxContainer" parent="HSplit/ViewPanel"]
@@ -44,17 +48,26 @@ theme_override_constants/separation=8
 
 [node name="ViewSender" type="Label" parent="HSplit/ViewPanel/ViewHeader"]
 unique_name_in_owner=true
+custom_minimum_size=Vector2(148, 0)
+clip_text=true
+text_overrun_behavior=3
 theme_override_font_sizes/font_size=13
 
 metadata/os_role = "text"
 [node name="ViewSubject" type="Label" parent="HSplit/ViewPanel/ViewHeader"]
 unique_name_in_owner=true
 size_flags_horizontal=3
+custom_minimum_size=Vector2(80, 0)
+clip_text=true
+text_overrun_behavior=3
 theme_override_font_sizes/font_size=13
 
 metadata/os_role = "accent"
 [node name="ViewDate" type="Label" parent="HSplit/ViewPanel/ViewHeader"]
 unique_name_in_owner=true
+custom_minimum_size=Vector2(112, 0)
+clip_text=true
+text_overrun_behavior=3
 theme_override_font_sizes/font_size=13
 
 metadata/os_role = "muted"
@@ -78,4 +91,5 @@ theme_override_constants/separation=6
 [node name="BtnOpenTerminal" type="Button" parent="HSplit/ViewPanel"]
 unique_name_in_owner=true
 text="Открыть терминал"
-custom_minimum_size=Vector2(140, 32)
+custom_minimum_size=Vector2(186, 32)
+size_flags_horizontal=0

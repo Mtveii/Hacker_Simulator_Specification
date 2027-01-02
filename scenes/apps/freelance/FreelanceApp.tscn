@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+﻿[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/apps/freelance/FreelanceApp.gd" id="1"]
 
@@ -14,6 +14,10 @@ script=ExtResource("1")
 anchors_preset = 15
 anchor_right=1.0
 anchor_bottom=1.0
+offset_left=12.0
+offset_top=12.0
+offset_right=-12.0
+offset_bottom=-12.0
 grow_horizontal=2
 grow_vertical=2
 
@@ -104,10 +108,14 @@ theme_override_constants/separation=8
 unique_name_in_owner=true
 text="Принять заказ"
 disabled=true
-custom_minimum_size=Vector2(140, 36)
+custom_minimum_size=Vector2(186, 32)
+size_flags_horizontal=0
+size_flags_vertical=4
 
 [node name="BtnStartTerminal" type="Button" parent="HSplit/CardPanel/ScrollContainer/CardContainer/BtnBox"]
 unique_name_in_owner=true
 text="Открыть терминал"
 disabled=true
-custom_minimum_size=Vector2(140, 36)
+custom_minimum_size=Vector2(186, 32)
+size_flags_horizontal=0
+size_flags_vertical=4
