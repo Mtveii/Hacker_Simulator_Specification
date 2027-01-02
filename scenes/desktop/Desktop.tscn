@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+﻿[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/desktop/Desktop.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/desktop/AppLauncher.gd" id="2"]
@@ -36,12 +36,12 @@ grow_horizontal=2
 grow_vertical=2
 mouse_filter=2
 
-[node name="AppLauncher" type="Panel" parent="."]
+[node name="AppLauncher" type="PanelContainer" parent="."]
 unique_name_in_owner=true
 layout/anchors_preset=0
 position=Vector2(0, 0)
-custom_minimum_size=Vector2(320, 430)
-size=Vector2(320, 430)
+custom_minimum_size=Vector2(320, 392)
+size=Vector2(320, 392)
 clip_contents=true
 visible=false
 script=ExtResource("2")
@@ -141,11 +141,12 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -78.0
-offset_right = 280.0
+offset_left = -120.0
+offset_top = -70.0
+offset_right = 120.0
 offset_bottom = -6.0
 grow_horizontal = 2
+grow_vertical = 0
 visible=false
 
 [node name="DockBg" type="Panel" parent="Dock"]
@@ -157,10 +158,16 @@ grow_vertical = 2
 mouse_filter=2
 
 [node name="DockRow" type="HBoxContainer" parent="Dock"]
-anchors_preset = 15
+anchors_preset = 12
+anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -60.0
+offset_right = -10.0
+offset_bottom = -4.0
 grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 0
 mouse_filter=2
+alignment = 1
 theme_override_constants/separation = 8

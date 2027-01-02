@@ -69,14 +69,15 @@ func _apply_os_visual() -> void:
 	btn_maximize.icon = load(p.window_button_icons["restore"] if _state == "maximized" else p.window_button_icons["maximize"])
 	btn_close.icon = load(p.window_button_icons["close"])
 	var is_mac: bool = p.id == "macos"
-	var btn_size: Vector2 = Vector2(16, 16) if is_mac else (Vector2(46, 32) if p.id == "windows" else Vector2(32, 24))
+	var btn_size: Vector2 = Vector2(28, 28) if is_mac else (Vector2(46, 32) if p.id == "windows" else Vector2(32, 32))
 	var icon_color: Color = Color.WHITE if is_mac else p.window_text
 	var icon_size: int = 16 if is_mac else 14
+	var hover_radius: int = 0 if is_mac else 4
 	var hover_box: StyleBoxFlat = StyleBoxFlat.new()
-	hover_box.corner_radius_top_left = 4
-	hover_box.corner_radius_top_right = 4
-	hover_box.corner_radius_bottom_left = 4
-	hover_box.corner_radius_bottom_right = 4
+	hover_box.corner_radius_top_left = hover_radius
+	hover_box.corner_radius_top_right = hover_radius
+	hover_box.corner_radius_bottom_left = hover_radius
+	hover_box.corner_radius_bottom_right = hover_radius
 	if p.id == "windows":
 		hover_box.bg_color = Color(1, 1, 1, 0.10)
 	elif p.id == "linux":
@@ -96,6 +97,7 @@ func _apply_os_visual() -> void:
 	close_hover.corner_radius_bottom_right = 4
 	for b in [btn_minimize, btn_maximize, btn_close]:
 		b.custom_minimum_size = btn_size
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -108,21 +110,53 @@ func _apply_os_visual() -> void:
 		btn_close.add_theme_stylebox_override("pressed", close_hover)
 		IconStyle.set_button_state_colors(btn_close, icon_color, Color.WHITE, Color.WHITE, icon_color)
 	var titlebar: HBoxContainer = %Titlebar
+	titlebar.add_theme_constant_override("separation", 0)
+	title_icon.custom_minimum_size = Vector2(20, 20) if is_mac else Vector2(28, 20)
+	title_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_label.clip_text = true
+	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var spacer: Control = titlebar.get_node("Spacer") as Control
+	spacer.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var pads: Dictionary = _ensure_titlebar_pads(titlebar)
+	var pad_left: Control = pads["left"]
+	var pad_right: Control = pads["right"]
+	pad_left.visible = not is_mac
+	pad_right.visible = not is_mac
 	if p.window_controls_side == "left":
-		titlebar.move_child(btn_close, 0)
-		titlebar.move_child(btn_minimize, 1)
-		titlebar.move_child(btn_maximize, 2)
-		titlebar.move_child(title_icon, 3)
-		titlebar.move_child(title_label, 4)
+		_titlebar_order(titlebar, [btn_close, btn_minimize, btn_maximize, title_icon, title_label, titlebar.get_node("Spacer"), pad_left, pad_right])
 	else:
-		titlebar.move_child(title_icon, 0)
-		titlebar.move_child(title_label, 1)
-		titlebar.move_child(btn_minimize, titlebar.get_child_count() - 2)
-		titlebar.move_child(btn_maximize, titlebar.get_child_count() - 1)
-		titlebar.move_child(btn_close, titlebar.get_child_count() - 1)
+		_titlebar_order(titlebar, [pad_left, title_icon, title_label, titlebar.get_node("Spacer"), btn_minimize, btn_maximize, btn_close, pad_right])
 	get_node("WindowFrame").add_theme_stylebox_override("panel", _window_box(p))
 	if _state == "maximized":
 		maximize_area()
+
+func _ensure_titlebar_pads(titlebar: HBoxContainer) -> Dictionary:
+	var pad_left: Control = titlebar.get_node_or_null("TitlePadLeft") as Control
+	if pad_left == null:
+		pad_left = Control.new()
+		pad_left.name = "TitlePadLeft"
+		pad_left.custom_minimum_size = Vector2(8, 0)
+		pad_left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pad_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		titlebar.add_child(pad_left)
+	var pad_right: Control = titlebar.get_node_or_null("TitlePadRight") as Control
+	if pad_right == null:
+		pad_right = Control.new()
+		pad_right.name = "TitlePadRight"
+		pad_right.custom_minimum_size = Vector2(8, 0)
+		pad_right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pad_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		titlebar.add_child(pad_right)
+	return {"left": pad_left, "right": pad_right}
+
+func _titlebar_order(titlebar: HBoxContainer, ordered: Array) -> void:
+	for i in range(ordered.size()):
+		var node: Node = ordered[i]
+		if node != null and node.get_parent() == titlebar:
+			titlebar.move_child(node, i)
 
 func _window_box(p: OsVisualProfile) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -185,8 +219,9 @@ func maximize() -> void:
 
 func maximize_area() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	global_position = Vector2(0, 40) if _top_bar else Vector2(0, 0)
-	size = Vector2(viewport_size.x, viewport_size.y - float(taskbar_height) - (40.0 if _top_bar else 0.0))
+	var top_offset: float = float(taskbar_height) if _top_bar else 0.0
+	global_position = Vector2(0, top_offset)
+	size = Vector2(viewport_size.x, viewport_size.y - float(taskbar_height) - top_offset)
 
 func bring_to_front() -> void:
 	var parent: Control = get_parent()
@@ -209,7 +244,7 @@ func rect_for_restore() -> Rect2:
 
 func clamp_to_screen() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var top_offset: float = 40.0 if _top_bar else 0.0
+	var top_offset: float = float(taskbar_height) if _top_bar else 0.0
 	size = Vector2(minf(size.x, viewport_size.x), minf(size.y, max(1.0, viewport_size.y - top_offset - float(taskbar_height))))
 	var pos: Vector2 = global_position
 	pos.x = clamp(pos.x, 0.0, max(0.0, viewport_size.x - size.x))

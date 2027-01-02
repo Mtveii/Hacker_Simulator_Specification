@@ -3,6 +3,20 @@ extends Node
 
 signal visual_profile_changed(profile_id: String)
 
+## Shared spacing/control scale (4 px grid). Scenes use the same values via
+## theme constants so shell chrome and app surfaces keep one rhythm.
+const SPACE_XS: int = 4
+const SPACE_S: int = 8
+const SPACE_M: int = 12
+const SPACE_L: int = 16
+const SPACE_XL: int = 24
+const SPACE_XXL: int = 32
+const BUTTON_HEIGHT_COMPACT: int = 28
+const BUTTON_HEIGHT_STANDARD: int = 32
+const BUTTON_HEIGHT_PRIMARY: int = 36
+const ICON_BUTTON_SIZE: int = 32
+const WINDOW_CONTENT_PADDING: int = 12
+
 var current_profile_id: String = "linux"
 var wallpaper_variant: String = "default"
 
@@ -81,18 +95,47 @@ func _build_theme(p: OsVisualProfile) -> Theme:
 	theme.set_font_size("large", "Control", 16)
 	theme.set_font_size("title", "Control", 20)
 
+	theme.set_constant("spacing_xs", "Control", SPACE_XS)
+	theme.set_constant("spacing_s", "Control", SPACE_S)
+	theme.set_constant("spacing_m", "Control", SPACE_M)
+	theme.set_constant("spacing_l", "Control", SPACE_L)
+	theme.set_constant("spacing_xl", "Control", SPACE_XL)
+	theme.set_constant("spacing_xxl", "Control", SPACE_XXL)
+	theme.set_constant("button_height_compact", "Control", BUTTON_HEIGHT_COMPACT)
+	theme.set_constant("button_height_standard", "Control", BUTTON_HEIGHT_STANDARD)
+	theme.set_constant("button_height_primary", "Control", BUTTON_HEIGHT_PRIMARY)
+	theme.set_constant("icon_button_size", "Control", ICON_BUTTON_SIZE)
+	theme.set_constant("content_padding", "Control", WINDOW_CONTENT_PADDING)
+
 	theme.set_stylebox("panel", "PanelContainer", _box(p.surface, p.border, p.corner_radius))
 	theme.set_stylebox("panel", "WindowFrame", _box(p.surface, p.border, p.corner_radius))
-	theme.set_stylebox("normal", "Button", _box(p.surface_light, p.border, 4))
-	theme.set_stylebox("hover", "Button", _box(p.surface_light.lerp(p.accent, 0.12), p.border, 4))
-	theme.set_stylebox("pressed", "Button", _box(p.accent, p.accent_dim, 4))
-	theme.set_stylebox("normal", "LineEdit", _box(p.window_surface, p.border, 3))
+	theme.set_stylebox("normal", "Button", _box(p.surface_light, p.border, 4, 12.0, 5.0))
+	theme.set_stylebox("hover", "Button", _box(p.surface_light.lerp(p.accent, 0.12), p.border, 4, 12.0, 5.0))
+	theme.set_stylebox("pressed", "Button", _box(p.accent, p.accent_dim, 4, 12.0, 5.0))
+	var disabled_box: StyleBoxFlat = _box(p.surface_light.lerp(p.surface, 0.45), p.border, 4, 12.0, 5.0)
+	disabled_box.bg_color.a *= 0.8
+	theme.set_stylebox("disabled", "Button", disabled_box)
+	var focus_box: StyleBoxFlat = _box(Color(0, 0, 0, 0), p.accent, 4, 12.0, 5.0)
+	theme.set_stylebox("focus", "Button", focus_box)
+	theme.set_stylebox("normal", "LineEdit", _box(p.window_surface, p.border, 3, 10.0, 5.0))
 	theme.set_color("font_color", "Button", p.text)
 	theme.set_color("font_color", "Control", p.text)
+	theme.set_color("font_hover_color", "Button", p.text)
+	theme.set_color("font_pressed_color", "Button", p.text)
+	theme.set_color("font_focus_color", "Button", p.text)
+	theme.set_color("font_disabled_color", "Button", p.text_muted)
 	theme.set_color("font_color", "LineEdit", p.window_text)
+	theme.set_color("font_color", "CheckButton", p.text)
+	theme.set_color("font_hover_color", "CheckButton", p.text)
+	theme.set_color("font_pressed_color", "CheckButton", p.text)
+	theme.set_color("font_focus_color", "CheckButton", p.text)
+	# CheckButton inherits Button styleboxes unless overridden; without this a
+	# switched-on toggle paints the whole row with the accent pressed fill.
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		theme.set_stylebox(state, "CheckButton", StyleBoxEmpty.new())
 	return theme
 
-func _box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:
+func _box(bg: Color, border: Color, radius: int, pad_h: float = 8.0, pad_v: float = 3.0) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
@@ -104,8 +147,8 @@ func _box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:
 	sb.corner_radius_top_right = radius
 	sb.corner_radius_bottom_left = radius
 	sb.corner_radius_bottom_right = radius
-	sb.content_margin_left = 8.0
-	sb.content_margin_top = 3.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_bottom = 3.0
+	sb.content_margin_left = pad_h
+	sb.content_margin_top = pad_v
+	sb.content_margin_right = pad_h
+	sb.content_margin_bottom = pad_v
 	return sb

@@ -26,13 +26,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
 
 [node name="Titlebar" type="HBoxContainer" parent="WindowFrame/FrameBox"]
 unique_name_in_owner=true
 custom_minimum_size=Vector2(0, 32)
 mouse_filter=0
-theme_override_constants/separation=4
+theme_override_constants/separation=0
 
 [node name="TitleIcon" type="TextureRect" parent="WindowFrame/FrameBox/Titlebar"]
 unique_name_in_owner=true
