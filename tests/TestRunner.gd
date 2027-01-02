@@ -40,6 +40,7 @@ const TEST_SCRIPTS: Array[String] = [
 	"res://tests/integration/LinuxLightWindowTest.gd",
 	"res://tests/integration/WindowErgonomicsTest.gd",
 	"res://tests/integration/DesktopPolishTest.gd",
+	"res://tests/integration/LayoutPolishTest.gd",
 ]
 
 func _initialize() -> void:
